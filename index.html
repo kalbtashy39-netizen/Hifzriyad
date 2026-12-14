@@ -448,6 +448,10 @@ body:has(#modal:not([hidden])) #instpill{display:none}
 .scanbar .btn{display:inline-flex;align-items:center;gap:6px}
 .scanbar svg{width:16px;height:16px}
 .scanview.sheet{overflow-x:auto}
+.pblist{display:grid;gap:8px;max-height:58vh;overflow:auto;padding:2px}
+.pbrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.pbrow .pair{margin-top:8px}.pbrow .pair select{min-width:0}.pbrow .pair select:first-child{flex:2}.pbrow .pair select:last-child{flex:3}
+.pbrow select.in{min-height:40px}
 .scanview.sheet img{min-width:720px}
 .scanpick svg,.scanbtn svg{width:16px;height:16px;flex:none}
 .scanatt{display:flex;gap:12px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:12px;margin:8px 0;background:var(--paper)}
@@ -796,6 +800,22 @@ function posText(s){
   var sh = getSheet(p.juz, sPath(s));
   return 'كشف ' + juzName(p.juz) + ' (' + (Math.min(p.row, sh.rows.length - 1) + 1) + ' من ' + sh.rows.length + ')';
 }
+/* نقطة البداية: ما حفظه الطالب قبل بدء التسجيل في الموقع يُعدّ محفوظًا سابقًا لم يُقيَّم بعد،
+   فلا تُستحق عنه محطات ولا فترات تثبيت، ويأخذ تقييمه من المراجعات حين يُراجَع. */
+function baseFor(s, juz, row){ var path = sPath(s), i = path.indexOf(juz); return { juz: juz, row: row, d: i < 0 ? 0 : i, date: today() }; }
+function baseD(s){
+  if (s.base && s.base.d != null) return s.base.d;
+  var path = sPath(s), first = null;
+  allRecords().forEach(function(r){ if (r.studentId === s.id && r.juz && (!first || (r.createdAt || 0) < (first.createdAt || 0))) first = r; });
+  if (first) { var i = path.indexOf(first.juz); return i < 0 ? 0 : i; }
+  return juzDone(s);
+}
+function baseText(s){
+  var b = s.base; if (!b || !b.juz) return '';
+  var rows = getSheet(b.juz, sPath(s)).rows;
+  return 'كشف ' + juzName(b.juz) + ' (' + (Math.min(b.row, rows.length - 1) + 1) + ' من ' + rows.length + ')';
+}
+function hasRecs(id){ return allRecords().some(function(r){ return r.studentId === id; }); }
 function allRecords(){ var m = {}; Object.keys(D.recSubs).forEach(function(k){ var x = D.recSubs[k]; for (var id in x) m[id] = x[id]; }); return vals(m); }
 function allHome(){ var m = {}; Object.keys(D.homeSubs).forEach(function(k){ var x = D.homeSubs[k]; for (var id in x) m[id] = x[id]; }); return vals(m); }
 function recsOf(id){ return allRecords().filter(function(r){ return r.studentId === id; }).sort(recSort); }
@@ -1112,7 +1132,7 @@ function viewHome(){
     if (late.length) h += '<section class="section"><h2 class="stitle">بحاجة إلى تسميع</h2><div class="card"><ul class="list">' + late.map(function(s){
       return '<li class="between"><div><button class="linkbtn" data-act="open-student" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button> <span class="chip red">' + agoText(s.lastDate ? daysAgo(s.lastDate) : null) + '</span>' + (ui.scope === 'all' ? ' <span class="muted small">' + esc(s.teacherName || teacherName(s.teacherPhone)) + '</span>' : '') + '</div><button class="btn primary xs" data-act="rec" data-id="' + esc(s.id) + '">تسميع</button></li>';
     }).join('') + '</ul></div></section>';
-    h += '<section class="section"><h2 class="stitle">' + (ui.scope === 'all' && isAdmin() ? 'كل الطلاب' : 'طلابي') + '<span class="sp"></span><button class="btn sm" data-act="add-student">+ إضافة طالب</button></h2>' + (feat('scan') ? '<div class="scanbar"><button class="btn sm" data-act="scan-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>مسح استمارة</button><button class="btn sm" data-act="scan-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>طباعة استمارات التظليل</button></div>' : '') + '<div class="sgrid">' + list.map(studentCard).join('') + '</div></section>';
+    h += '<section class="section"><h2 class="stitle">' + (ui.scope === 'all' && isAdmin() ? 'كل الطلاب' : 'طلابي') + '<span class="sp"></span><button class="btn sm" data-act="add-student">+ إضافة طالب</button></h2>' + '<div class="scanbar"><button class="btn sm" data-act="pos-bulk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><path d="m17 15 3 3-3 3"/></svg>تحديد مواضع الطلاب</button>' + (feat('scan') ? '<button class="btn sm" data-act="scan-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>مسح استمارة</button><button class="btn sm" data-act="scan-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>طباعة استمارات التظليل</button>' : '') + '</div>' + '<div class="sgrid">' + list.map(studentCard).join('') + '</div></section>';
   }
   if (isAdmin() && ui.scope === 'all') h += (feat('dash') ? supervisorDash() + honorBoard() : honorBoard() + teacherActivity());
   return h;
@@ -1524,7 +1544,7 @@ function submitStudent(f){
     }
   } else {
     var sp = parsePath(data.path) || CFG().path, j = +el.juz.value, rows = getSheet(j, sp).rows, row = Math.max(0, Math.min(rows.length - 1, (+digits(el.row.value) || 1) - 1));
-    data.pos = { juz: j, row: row, nd: false, rd: false, done: false }; data.pending = []; data.lastDate = ''; data.archived = false; data.createdAt = Date.now();
+    data.pos = { juz: j, row: row, nd: false, rd: false, done: false }; data.base = baseFor({ path: data.path }, j, row); data.pending = []; data.lastDate = ''; data.archived = false; data.createdAt = Date.now();
     ops.push({ op: 'set', c: 'students', id: sid, data: data });
   }
   if (pin && pp) ops.push({ op: 'set', c: 'parent_pins', id: pp, data: { pin: pin, set: DB.ts() } });
@@ -1545,7 +1565,8 @@ function posFormHtml(s, row){
   return '<form data-form="pos" data-id="' + esc(s.id) + '" novalidate><p class="muted small">حدّد المقرر الذي سيبدأ منه الطالب في التسميع القادم. الأجزاء التي قبل هذا الكشف في المسار تُحتسب محفوظة.</p>' +
     fld('الكشف', '<select class="in" name="juz" data-change="posJ">' + path.map(function(j){ return '<option value="' + j + '"' + (j === ui.posJ ? ' selected' : '') + '>' + juzName(j) + '</option>'; }).join('') + '</select>') +
     fld('المقرر', '<select class="in" name="row">' + rows.map(function(r, i){ return '<option value="' + i + '"' + (i === row ? ' selected' : '') + '>' + (i + 1) + ' — ' + (r[0] ? 'حفظ ' + rangeFull(r[0], r[1]) : 'مراجعة فقط') + (r[2] ? ' / مراجعة ' + pagesTxt(r[2], r[3]) : '') + '</option>'; }).join('') + '</select>') +
-    '<label class="sw small"><input type="checkbox" name="clearPend"> مسح المراجعات المتأخرة (' + (s.pending || []).length + ')</label>' +
+    '<label class="sw small"><input type="checkbox" name="setBase"' + (hasRecs(s.id) ? '' : ' checked') + '> اجعل هذا الموضع نقطة البداية (ما قبله محفوظ سابق لم يُقيَّم بعد)</label>' +
+    '<label class="sw small" style="margin-top:6px"><input type="checkbox" name="clearPend"> مسح المراجعات المتأخرة (' + (s.pending || []).length + ')</label>' +
     '<label class="sw small" style="margin-top:6px"><input type="checkbox" name="done"> الطالب أتمّ المسار كاملًا</label>' +
     '<p class="err" id="formErr"></p><div class="mfoot"><button class="btn primary" type="submit">حفظ الموضع</button><button class="btn" type="button" data-act="close-modal">إلغاء</button></div></form>';
 }
@@ -1813,7 +1834,7 @@ function pageInfo(rs){
   });
   return info;
 }
-var SLEVEL = { strong: ['قوي', '#0E7A54'], good: ['جيد', '#6FA88A'], fade: ['يضعف', '#D2AE52'], weak: ['ضعيف', '#B53A2E'], none: ['لم تُسجَّل مراجعته', '#C9C1AC'] };
+var SLEVEL = { strong: ['قوي', '#0E7A54'], good: ['جيد', '#6FA88A'], fade: ['يضعف', '#D2AE52'], weak: ['ضعيف', '#B53A2E'], none: ['لم يُقيَّم بعد', '#C9C1AC'] };
 function levelOf(x){
   if (!x) return 'none';
   var base = [0.15, 0.55, 0.8, 1][x.g], d = daysAgo(x.last), decay = d <= 21 ? 1 : Math.max(0.4, 1 - (d - 21) / 120);
@@ -1838,7 +1859,7 @@ function strengthMap(s, rs){
   if (!total) return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card empty">تظهر الخريطة بعد أن يحفظ الطالب أول صفحة.</div></section>';
   var legend = ['strong', 'good', 'fade', 'weak', 'none'].map(function(k){ return '<span><i style="background:' + SLEVEL[k][1] + '"></i>' + SLEVEL[k][0] + ' <b class="num">' + cnt[k] + '</b></span>'; }).join('');
   var bar = ['strong', 'good', 'fade', 'weak', 'none'].map(function(k){ return cnt[k] ? '<i style="width:' + (cnt[k] / total * 100).toFixed(2) + '%;background:' + SLEVEL[k][1] + '"></i>' : ''; }).join('');
-  return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card"><p class="muted small" style="margin-top:0">كل مربع صفحة من محفوظ الطالب، ولونها حسب نتيجة آخر تسميع لها، والمدة منذ مراجعتها، وعدد مرات إعادتها. مرّر المؤشر على أي صفحة لتفاصيلها.</p>' +
+  return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card"><p class="muted small" style="margin-top:0">كل مربع صفحة من محفوظ الطالب، ولونها حسب نتيجة آخر تسميع لها، والمدة منذ مراجعتها، وعدد مرات إعادتها. مرّر المؤشر على أي صفحة لتفاصيلها. المحفوظ قبل بدء التسجيل في الموقع يبقى رماديًا «لم يُقيَّم بعد» حتى يُراجَع، فيأخذ لونه من نتيجة المراجعة.' + (baseText(s) ? ' <b>نقطة البداية: ' + esc(baseText(s)) + '</b>.' : '') + '</p>' +
     '<div class="segbar">' + bar + '</div><div class="smlegend">' + legend + '</div><div class="smap">' + rowsH + '</div></div></section>';
 }
 
@@ -2620,7 +2641,7 @@ function chunkSize(pages, weeks, spw){ return Math.max(1, Math.min(20, Math.ceil
 function defaultBack(s){ var g = s.lastDate ? daysAgo(s.lastDate) : 0; return g >= 180 ? 3 : g >= 90 ? 2 : 1; }
 function consDue(s){
   if (!feat('consol') || activePlan(s) || s.archived) return 0;
-  var d = juzDone(s); return d >= 5 && d % 5 === 0 && (s.consDone || []).indexOf(d) < 0 ? d : 0;
+  var d = juzDone(s); return d >= 5 && d % 5 === 0 && d > baseD(s) && (s.consDone || []).indexOf(d) < 0 ? d : 0;
 }
 function logPlan(s, p, how){
   var i = planInfo(p);
@@ -2815,8 +2836,8 @@ var MS = [[5, 'السُّدس', 'سُدس القرآن الكريم', 'سُدس 
   [20, 'الثلثان', 'ثلثا القرآن الكريم', 'ثلثي القرآن الكريم'], [25, 'خمسة أسداس', 'خمسة أسداس القرآن الكريم', 'خمسة أسداس القرآن الكريم'], [30, 'الختم', 'القرآن الكريم كاملًا', 'القرآن الكريم كاملًا']];
 function msOf(m){ return MS.filter(function(x){ return x[0] === m; })[0]; }
 function msReached(s, rs){
-  var d = juzDone(s), cs = certsOf(s, rs);
-  return MS.filter(function(m){ return d >= m[0]; }).map(function(m){ var x = (s.ms || {})[m[0]] || {}; return { m: m[0], date: x.date || (cs[m[0] - 1] ? cs[m[0] - 1].date : ''), hon: x.hon || '', note: x.note || '' }; });
+  var d = juzDone(s), cs = certsOf(s, rs), b = baseD(s);
+  return MS.filter(function(m){ return d >= m[0]; }).map(function(m){ var x = (s.ms || {})[m[0]] || {}; return { m: m[0], date: x.date || (cs[m[0] - 1] ? cs[m[0] - 1].date : ''), hon: x.hon || '', note: x.note || '', prior: m[0] <= b && !x.date }; });
 }
 function roadHtml(s){
   var d = juzDone(s), p = sPos(s), frac = 0;
@@ -2844,7 +2865,7 @@ function msSection(s, rs){
   var list = msReached(s, rs); if (!list.length) return '';
   var adm = isAdmin();
   return '<section class="section">' + secHead('شهادات محطات الطريق') + '<div class="certs">' + list.map(function(x){ var k = msOf(x.m);
-    return '<div class="certc ms">' + medal('juz') + '<div><b>' + esc(k[2]) + '</b><small>' + (x.date ? esc(fmtDate(x.date)) : 'بلا تاريخ') + (x.hon ? ' · <span style="color:var(--g7)">كُرّم ' + esc(shortDate(x.hon)) + '</span>' : '') + '</small></div><div class="row">' +
+    return '<div class="certc ms">' + medal('juz') + '<div><b>' + esc(k[2]) + '</b><small>' + (x.date ? esc(fmtDate(x.date)) : x.prior ? 'بلغها قبل بدء التسجيل في الموقع' : 'بلا تاريخ') + (x.hon ? ' · <span style="color:var(--g7)">كُرّم ' + esc(shortDate(x.hon)) + '</span>' : '') + '</small></div><div class="row">' +
       '<button class="btn xs primary" data-act="ms-view" data-id="' + esc(s.id) + '" data-m="' + x.m + '">عرض وطباعة</button>' + (adm ? '<button class="btn xs" data-act="ms-hon" data-id="' + esc(s.id) + '" data-m="' + x.m + '">' + (x.hon ? 'تعديل التكريم' : 'تسجيل التكريم') + '</button>' : '') + '</div></div>';
   }).join('') + '</div></section>';
 }
@@ -2860,7 +2881,7 @@ function saveMs(sid, m, patch, sum){
   DB.batch([{ op: 'update', c: 'students', id: sid, data: { ms: ms } }], { sum: sum }).then(function(){ closeModal(); toast('تم الحفظ'); }, fail);
 }
 function honPending(list){
-  var out = []; list.forEach(function(s){ msReached(s, recsOf(s.id)).forEach(function(x){ if (!x.hon) out.push({ s: s, x: x }); }); });
+  var out = []; list.forEach(function(s){ msReached(s, recsOf(s.id)).forEach(function(x){ if (!x.hon && !x.prior) out.push({ s: s, x: x }); }); });
   return out.sort(function(a, b){ return (a.x.date || '').localeCompare(b.x.date || ''); });
 }
 
@@ -2959,7 +2980,7 @@ function admCont(){
       return '<li class="between"><div><b>' + esc(x.name) + '</b> <span class="chip ' + st[0] + '">' + st[1] + '</span><div class="muted small">' + esc(fmtDate(x.from)) + ' — ' + esc(fmtDate(x.to)) + '</div></div><div class="row"><button class="btn xs" data-act="exp-edit" data-id="' + esc(x.id) + '">تعديل</button><button class="btn xs danger" data-act="exp-del" data-id="' + esc(x.id) + '">حذف</button></div></li>'; }).join('') + '</ul>' : '<p class="muted small">لا توجد فترات مضافة.</p>') + (feat('light') ? '' : '<p class="chip red">ميزة «فترات الاختبارات» موقوفة من الميزات.</p>') + '</div>';
 
   var hp = [], hd = [];
-  all.forEach(function(s){ msReached(s, recsOf(s.id)).forEach(function(x){ (x.hon ? hd : hp).push({ s: s, x: x }); }); });
+  all.forEach(function(s){ msReached(s, recsOf(s.id)).forEach(function(x){ if (x.hon) hd.push({ s: s, x: x }); else if (!x.prior) hp.push({ s: s, x: x }); }); });
   hp.sort(function(a, b){ return (a.x.date || '').localeCompare(b.x.date || ''); }); hd.sort(function(a, b){ return b.x.hon.localeCompare(a.x.hon); });
   var tr = function(y, done){ return '<tr><td><button class="linkbtn" data-act="open-student" data-id="' + esc(y.s.id) + '">' + esc(y.s.name) + '</button></td><td><span class="chip gold">' + msOf(y.x.m)[1] + '</span></td><td>' + (y.x.date ? esc(shortDate(y.x.date)) : '—') + '</td><td>' + (done ? '✓ ' + esc(shortDate(y.x.hon)) : '<span class="muted">لم يُكرَّم</span>') + '</td><td><div class="row"><button class="btn xs' + (done ? '' : ' primary') + '" data-act="ms-hon" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">' + (done ? 'تعديل' : 'تسجيل التكريم') + '</button><button class="btn xs" data-act="ms-view" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">الشهادة</button></div></td></tr>'; };
   h += '<div class="card section"><h2 class="stitle">محطات الطريق والتكريم</h2><p class="muted small">كل 5 أجزاء محطة: السُّدس، الثلث، النصف، الثلثان، خمسة أسداس، ثم الختم. رتّبوا لكل محطة تكريمًا يحضره الأهل.</p>' +
@@ -3102,6 +3123,47 @@ Object.assign(EXT, {
   'pwa-install': function(){ doInstall(); },
   'pwa-later': function(){ try { localStorage.setItem('hifz-inst-off', String(Date.now() + 14 * 864e5)); } catch (e) {} installPill(); }
 });
+
+/* ===================== تحديد مواضع الطلاب دفعة واحدة ===================== */
+function pbRowOpts(s, juz, row){
+  return getSheet(juz, sPath(s)).rows.map(function(r, i){ return '<option value="' + i + '"' + (i === row ? ' selected' : '') + '>' + (i + 1) + ' — ' + (r[0] ? 'حفظ ' + esc(pagesTxt(r[0], r[1])) : 'مراجعة فقط') + '</option>'; }).join('');
+}
+EXT['pos-bulk'] = function(){
+  var list = scopeStudents().filter(function(s){ return !s.archived; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'ar'); });
+  if (!list.length) { toast('لا يوجد طلاب'); return; }
+  ui.pb = {};
+  var h = '<p class="muted small" style="margin-top:0">اختر لكل طالب الكشف والمقرر الذي سيبدأ منه تسميعه القادم. ما قبل هذا الموضع يُعدّ <b>محفوظًا سابقًا لم يُقيَّم بعد</b>: لا يدخل في التقديرات، ويظهر رماديًا في خريطة التثبيت حتى يُراجَع، ولا تُستحق عنه محطات ولا فترات تثبيت.</p><div class="pblist">';
+  list.forEach(function(s){
+    var p = sPos(s), path = sPath(s), j = p.done ? path[path.length - 1] : p.juz, r = p.done ? 0 : p.row, rec = hasRecs(s.id);
+    ui.pb[s.id] = { juz: j, row: r, j0: j, r0: r };
+    h += '<div class="pbrow"><div class="between"><b>' + esc(s.name) + '</b>' + (rec ? '<span class="chip grey">لديه تسميع مسجّل</span>' : '') + '</div><div class="pair">' +
+      '<select class="in" aria-label="الكشف" data-xchange="pbJuz" data-id="' + esc(s.id) + '">' + path.map(function(x){ return '<option value="' + x + '"' + (x === j ? ' selected' : '') + '>' + esc(juzName(x)) + '</option>'; }).join('') + '</select>' +
+      '<select class="in" aria-label="المقرر" data-xchange="pbRow" data-id="' + esc(s.id) + '" id="pbr-' + esc(s.id) + '">' + pbRowOpts(s, j, r) + '</select></div></div>';
+  });
+  h += '</div><p class="hint">من سُجّل له تسميع في الموقع يتغيّر موضعه فقط، وتبقى نقطة بدايته كما هي.</p><p class="err" id="formErr"></p><div class="mfoot"><button class="btn primary" data-act="pb-save" style="flex:1">حفظ المواضع</button><button class="btn" data-act="close-modal">إلغاء</button></div>';
+  openModal('تحديد مواضع الطلاب', h, true);
+};
+XCH.pbJuz = function(t){
+  var x = ui.pb && ui.pb[t.dataset.id], s = D.students[t.dataset.id]; if (!x || !s) return;
+  x.juz = +t.value; x.row = 0;
+  var sel = document.getElementById('pbr-' + t.dataset.id); if (sel) sel.innerHTML = pbRowOpts(s, x.juz, 0);
+};
+XCH.pbRow = function(t){ var x = ui.pb && ui.pb[t.dataset.id]; if (x) x.row = +t.value; };
+EXT['pb-save'] = function(b){
+  var ops = [], n = 0;
+  Object.keys(ui.pb || {}).forEach(function(id){
+    var x = ui.pb[id], s = D.students[id]; if (!s) return;
+    var moved = x.juz !== x.j0 || x.row !== x.r0, upd = {};
+    if (moved) { upd.pos = { juz: x.juz, row: x.row, nd: false, rd: false, done: false }; n++; }
+    if (!hasRecs(id) && (moved || !s.base)) upd.base = baseFor(s, x.juz, x.row);
+    if (Object.keys(upd).length) ops.push({ op: 'update', c: 'students', id: id, data: upd });
+  });
+  if (!ops.length) { closeModal(); toast('لا تغييرات'); return; }
+  b.disabled = true;
+  DB.batch(ops, { sum: 'تحديد مواضع ' + n + ' طالبًا' }).then(function(){
+    closeModal(); toast(n ? 'حُفظ موضع ' + n + (n === 1 ? ' طالب' : ' طلاب') : 'حُفظت نقاط البداية', 'ok');
+  }, function(e){ b.disabled = false; fail(e); });
+};
 
 /* ===================== المسح الضوئي للكشوف =====================
    1) إرفاق صورة الكشف الورقي بالتسميع (تُضغط على الجهاز قبل الحفظ).
@@ -3686,6 +3748,7 @@ function submitSetup(f){
 function submitPos(f){
   var s = D.students[f.dataset.id], el = f.elements;
   var upd = { pos: { juz: +el.juz.value, row: +el.row.value, nd: false, rd: false, done: el.done.checked } };
+  if (el.setBase && el.setBase.checked) upd.base = baseFor(s, upd.pos.juz, upd.pos.row);
   if (el.clearPend.checked) upd.pending = [];
   DB.batch([{ op: 'update', c: 'students', id: s.id, data: upd }]).then(function(){ closeModal(); toast('تم تعديل الموضع'); }, fail);
 }
@@ -3715,7 +3778,7 @@ function submitImport(f){
       var msg = 'السلام عليكم ' + newT[ph].name + '،\nرابط نظام متابعة الحفظ في ' + CFG().name + ':\n' + CFG().siteUrl + '\nاختر «دخول المعلمين» وأدخل:\nرقم الجوال: ' + ph + '\nالرقم السري: ' + newT[ph].pin + '\n(يمكنك تغييره بعد الدخول)';
       return '<tr><td>' + esc(newT[ph].name) + '</td><td dir="ltr" style="text-align:right">' + ph + '</td><td><b>' + newT[ph].pin + '</b></td><td><a class="btn wa xs" target="_blank" rel="noopener" href="' + esc(waLink(ph, msg)) + '">واتساب</a></td></tr>';
     }).join('');
-    openModal('تم الاستيراد', '<p>أُضيف <b>' + cnt + '</b> طالبًا و<b>' + Object.keys(newT).length + '</b> معلمًا جديدًا. جميع الطلاب يبدؤون من أول ' + esc(juzName(path[0])) + '؛ ليحدّد كل معلم موضع طلابه من «تعديل الموضع».</p>' +
+    openModal('تم الاستيراد', '<p>أُضيف <b>' + cnt + '</b> طالبًا و<b>' + Object.keys(newT).length + '</b> معلمًا جديدًا. جميع الطلاب يبدؤون من أول ' + esc(juzName(path[0])) + '. حدّد موضع كل طالب الذي وصل إليه من «تحديد مواضع الطلاب» في الرئيسية، فيُعدّ ما قبله محفوظًا سابقًا لم يُقيَّم بعد.</p>' +
       (rows ? '<p class="chip red">احفظ الأرقام السرية التالية الآن — لا يمكن عرضها مرة أخرى (يمكن تعيين رقم جديد لاحقًا).</p><div class="scroll-x"><table class="tbl"><thead><tr><th>المعلم</th><th>الجوال</th><th>الرقم السري</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
       '<div class="mfoot"><button class="btn primary" data-act="close-modal">تم</button></div>', true);
     f.reset();
