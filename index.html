@@ -7,8 +7,21 @@
 <meta name="theme-color" content="#0B3D2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حفظ القرآن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>برنامج حفظ القرآن الكريم</title>
 <meta name="claude:search" content="نظام عربي لمتابعة حفظ القرآن الكريم في برنامج تحفيظ: يسجّل المعلمون التسميع من كشوف الحفظ والمراجعة بتقدير الحفظ والتجويد، ويتابع أولياء الأمور تقدّم أبنائهم ويؤكدون المراجعة المنزلية. تصميم أخضر وذهبي بزخارف هندسية إسلامية، مع لوحة إدارة وطباعة الكشف.">
+<link rel="preload" href="lib/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/tajawal-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/tajawal-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/tajawal-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/tajawal-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/amiri-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/fonts/amiri-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link href="lib/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light;
@@ -238,10 +251,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
 /* ===== النافذة المنبثقة ===== */
 #modal{position:fixed;inset:0;z-index:50;background:rgba(11,30,24,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
 #modal[hidden]{display:none}
-.mbox{background:var(--paper);width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .18s ease-out}
+.mbox{background:var(--paper);width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
 .mbox.wide{max-width:1000px}
 @media(min-width:720px){#modal{align-items:center;padding:20px}.mbox{border-radius:22px}}
-@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 .mhead{position:sticky;top:0;background:var(--paper);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
 .mhead h3{font-size:1.15rem;color:var(--g9)}
 .mbody{padding:16px 18px 22px}
@@ -404,6 +416,98 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
   .road{margin:12px 20px 0;height:84px}.st{width:50px;margin-right:-25px}.st .dot{width:30px;height:30px;font-size:.74rem}
   .st b{font-size:.68rem}.st small{display:none}.st b .lg{display:none}.st b .sm{display:inline}.road-line{top:12px}.st0{top:9px}
   .attrow{flex-wrap:wrap}.atta{width:100%;padding-right:15px}
+}
+
+/* ---------- التطبيق ودون اتصال ---------- */
+#netbar{position:fixed;bottom:0;right:0;left:0;z-index:55;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#2E2A1E;color:#F6EDD3;font-size:.86rem;text-align:center;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+#netbar[hidden]{display:none}
+#netbar span{color:#DCD3B8}
+.nb-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.nb-dot.off{background:#E0A43A;box-shadow:0 0 0 3px rgba(224,164,58,.25)}
+.nb-dot.sync{background:#4BA57C;box-shadow:0 0 0 3px rgba(75,165,124,.3);animation:nbp 1.2s ease-in-out infinite}
+@keyframes nbp{50%{opacity:.35}}
+body.netbar-on #toast{bottom:64px}
+body.netbar-on #instpill{bottom:62px}
+#instpill{position:fixed;left:16px;bottom:18px;z-index:54;display:flex;align-items:center;background:var(--g9);border-radius:99px;box-shadow:0 10px 28px rgba(11,61,46,.35);border:1px solid rgba(217,185,94,.45)}
+#instpill[hidden]{display:none}
+#instpill .ip-go{display:flex;align-items:center;gap:7px;background:none;border:0;color:#F6EDD3;font:inherit;font-weight:800;font-size:.92rem;padding:10px 6px 10px 16px;cursor:pointer}
+#instpill .ip-go svg{color:#D9B95E}
+#instpill .ip-x{background:rgba(255,255,255,.08);border:0;color:#CDBF95;width:28px;height:28px;border-radius:50%;margin:0 4px 0 8px;font-size:1.1rem;line-height:1;cursor:pointer}
+.inst{display:grid;gap:10px}
+.inst-step{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.inst-step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--g7,#0E7A54);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.inst-step div{flex:1}.inst-step b{display:block}.inst-step small{color:var(--mut)}
+.inst-step svg{flex:none;color:#3B64A8}
+@media print{#netbar,#instpill{display:none!important}}
+body:has(#modal:not([hidden])) #instpill{display:none}
+
+/* ---------- لمسات التفاعل والحركة ---------- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+body{font-variant-numeric:tabular-nums;caret-color:var(--g7);scrollbar-color:#C9BFA6 transparent;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--gold1);color:var(--g9)}
+button,.btn,a,label.sw,.stepopt,.featrow{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.band :focus-visible,.login-top :focus-visible,#instpill :focus-visible{outline-color:var(--gold2)}
+.in:focus-visible{outline-offset:0}
+/* الضغط: استجابة فورية */
+.btn,.tab,.gb,.x,.stepper button,.hon,.mline,#instpill .ip-go{transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
+.btn:active:not([disabled]),.tab:active,.gb:active,.x:active,.hon:active{transform:scale(.97)}
+.stepper button:active{transform:scale(.88)}
+.part,.stepopt,.featrow{transition:border-color 150ms ease,box-shadow 150ms ease,background-color 150ms ease}
+@media (hover:hover) and (pointer:fine){
+  .tab:not([aria-current=page]):hover{background:rgba(20,90,67,.08);color:var(--g8)}
+  .gb:not(.sel):hover{background:var(--paper);border-color:var(--g3)}
+  .x:hover{background:var(--line)}
+  .stepper button:hover{background:rgba(20,90,67,.08)}
+  .featrow:hover{background:rgba(255,255,255,.35)}
+}
+@media (hover:none){.btn:hover{background:var(--paper)}.btn.primary:hover{background:var(--g7)}}
+/* الأرقام المتغيرة لا تهز ما حولها */
+.stepper b{min-width:2.2ch;display:inline-block}
+/* النافذة: لوح سفلي على الجوال، ونافذة وسطية على الحاسوب */
+#modal:not([hidden]){animation:mfade 240ms ease both}
+.mbox{animation:msheet 420ms var(--ease-drawer) both}
+@media(min-width:720px){.mbox{animation:mpop 220ms var(--ease-out) both}}
+@keyframes mfade{from{opacity:0}}
+@keyframes msheet{from{transform:translateY(100%)}}
+@keyframes mpop{from{opacity:0;transform:scale(.96)}}
+.mghost{position:fixed;inset:0;z-index:49;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;background:rgba(11,30,24,.45);animation:mout 200ms var(--ease-out) forwards}
+.mghost .mbox{animation:msheetout 200ms var(--ease-out) forwards}
+@media(min-width:720px){.mghost{align-items:center;padding:20px}.mghost .mbox{animation:mpopout 150ms var(--ease-out) forwards}}
+@keyframes mout{to{opacity:0}}
+@keyframes msheetout{to{transform:translateY(100%)}}
+@keyframes mpopout{to{opacity:0;transform:scale(.97)}}
+/* الإشعار: انتقال قابل للمقاطعة يدخل ويخرج من الأسفل */
+#toast{transition:transform 400ms ease,opacity 400ms ease,visibility 0s linear 400ms}
+#toast.show{transition:transform 400ms ease,opacity 400ms ease,visibility 0s}
+#toast.err{background:#7E2A1E}
+/* تبديل الصفحات: ظهور خفيف حتى لا يقفز المحتوى */
+.venter{animation:venter 200ms var(--ease-out) both}
+@keyframes venter{from{opacity:0;transform:translateY(6px)}}
+/* لحظة الحفظ */
+.done-box .ok{animation:okpop 360ms var(--ease-out) both}
+.done-box .ok svg{width:34px;height:34px}
+.done-box .ok path{stroke-dasharray:30;stroke-dashoffset:30;animation:okdraw 340ms var(--ease-out) 140ms forwards}
+.done-box h3{animation:venter 260ms var(--ease-out) 120ms both}
+.done-box.cel .ok{background:linear-gradient(145deg,#E2C46E,#B08A35);color:#fff;position:relative;box-shadow:0 6px 20px rgba(176,138,53,.35)}
+.done-box.cel .ok::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--gold2);opacity:0;animation:okring 700ms var(--ease-out) 200ms}
+.done-box .chip.gold{animation:venter 260ms var(--ease-out) 260ms both}
+@keyframes okpop{from{opacity:0;transform:scale(.6)}}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+@keyframes okring{from{opacity:.9;transform:scale(.7)}to{opacity:0;transform:scale(1.35)}}
+/* زر الصوت */
+.sndbtn{width:34px;padding:0}
+.sndbtn svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){
+  .mbox,.mghost .mbox{animation-name:mfade!important}
+  .mghost .mbox{animation-name:mout!important}
+  .venter,.done-box h3,.done-box .chip.gold{animation-name:mfade}
+  .done-box .ok{animation-name:mfade}
+  .done-box .ok path{animation:none;stroke-dashoffset:0}
+  .done-box.cel .ok::before{animation:none}
+  #toast,#toast.show{transform:translateX(-50%)!important}
+  .btn:active,.tab:active,.gb:active,.x:active,.hon:active,.stepper button:active{transform:none}
+  .recdot,.nb-dot.sync{animation:none}
 }
 </style>
 </head>
@@ -780,7 +884,7 @@ var Cloud = {
           var ref = self.db.collection(o.c).doc(o.id);
           if (o.op === 'set' || o.op === 'create') b.set(ref, o.data); else if (o.op === 'update') b.update(ref, o.data); else if (o.op === 'del') b.delete(ref);
         });
-        return b.commit();
+        return commitOrQueue(b.commit());
       });
     }, Promise.resolve());
   },
@@ -860,6 +964,7 @@ function teacherName(phone){ var t = D.staff[phone]; return t ? t.name : ''; }
 /* ===================== الرسم ===================== */
 var rq = null;
 function schedule(){ if (rq) return; rq = requestAnimationFrame(function(){ rq = null; render(); }); }
+var lastVK = '';
 function render(){
   if (ctip) ctip.style.display = 'none';
   var ae = document.activeElement, aid = ae && ae.id, sel = null;
@@ -870,6 +975,8 @@ function render(){
   else if (S.kind === 'parent') html = renderHeader() + renderAcct() + '<main class="wrap">' + viewParent() + '</main>';
   else html = renderHeader() + renderAcct() + renderTabs() + '<main class="wrap">' + viewStaff() + '</main>';
   $('#app').innerHTML = (cloudMode ? '' : '<div class="demo-banner">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط ولا تُشارك مع أحد. لتشغيل النسخة الفعلية اتبع «دليل التشغيل».</div>') + html;
+  var vk = !S ? 'auth:' + ui.mode : [ui.view, ui.sid, ui.stab, ui.adm, ui.scope].join('|');
+  if (vk !== lastVK) { var mn = document.querySelector('#app main.wrap, #app .login-body'); if (mn && lastVK) mn.classList.add('venter'); lastVK = vk; }
   window.scrollTo(0, y);
   if (aid) { var el = document.getElementById(aid); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
 }
@@ -882,7 +989,7 @@ function renderAcct(){
   var role = S.kind === 'staff' && S.me ? '<span class="chip gold">' + ROLE[S.me.role] + '</span>' : '';
   return '<div class="acct"><div class="who">السلام عليكم، ' + esc(nm) + ' ' + role + '</div><div class="tools">' +
     (S.kind === 'staff' ? '<button class="btn xs" data-act="change-pin">تغيير الرقم السري</button>' : '') +
-    '<button class="btn xs" data-act="logout">خروج</button></div></div>';
+    sndBtn() + '<button class="btn xs" data-act="logout">خروج</button></div></div>';
 }
 function renderTabs(){
   var cur = ui.view === 'student' ? 'students' : ui.view;
@@ -1308,21 +1415,29 @@ function progressRing(pct){
 /* ===================== النوافذ ===================== */
 var modalOnClose = null;
 function openModal(title, html, wide){
-  var m = $('#modal');
+  var m = $('#modal'); clearGhosts();
   m.innerHTML = '<div class="mbox' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true"><div class="mhead"><h3>' + esc(title) + '</h3><button class="x" data-act="close-modal" aria-label="إغلاق">×</button></div><div class="mbody" id="mbody">' + html + '</div></div>';
   m.hidden = false; document.body.style.overflow = 'hidden';
   var f = m.querySelector('[data-autofocus]'); if (f) setTimeout(function(){ f.focus(); }, 50);
 }
 function setModalBody(html){ var b = $('#mbody'); if (b) b.innerHTML = html; }
-function closeModal(){ var m = $('#modal'); m.hidden = true; m.innerHTML = ''; document.body.style.overflow = ''; ui.rec = null; if (modalOnClose) { var f = modalOnClose; modalOnClose = null; f(); } }
+function clearGhosts(){ Array.prototype.forEach.call(document.querySelectorAll('.mghost'), function(g){ g.remove(); }); }
+function ghostModal(m){
+  var box = m.querySelector('.mbox'); if (!box || m.hidden) return;
+  clearGhosts(); var g = document.createElement('div'); g.className = 'mghost'; g.setAttribute('aria-hidden', 'true');
+  var c = box.cloneNode(true); c.removeAttribute('role'); c.querySelectorAll('[id]').forEach(function(x){ x.removeAttribute('id'); });
+  c.scrollTop = box.scrollTop; g.appendChild(c); document.body.appendChild(g);
+  setTimeout(function(){ g.remove(); }, 260);
+}
+function closeModal(){ var m = $('#modal'); ghostModal(m); m.hidden = true; m.innerHTML = ''; document.body.style.overflow = ''; ui.rec = null; if (modalOnClose) { var f = modalOnClose; modalOnClose = null; f(); } }
 var toastT = null;
-function toast(msg){ var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function toast(msg, kind){ var t = $('#toast'); t.textContent = msg; t.classList.toggle('err', kind === 'err'); t.classList.add('show'); if (kind && window.Snd) Snd.play(kind); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
 function confirmBox(msg, okLabel, fn, danger){
   openModal('تأكيد', '<p>' + msg + '</p><div class="mfoot"><button class="btn ' + (danger ? 'danger' : 'primary') + '" data-act="confirm-ok">' + esc(okLabel) + '</button><button class="btn" data-act="close-modal">إلغاء</button></div>');
   confirmFn = fn;
 }
 var confirmFn = null;
-function fail(e){ console.error(e); toast('تعذّر الحفظ. تحقّق من الاتصال والصلاحيات.'); }
+function fail(e){ console.error(e); toast('تعذّر الحفظ. تحقّق من الاتصال والصلاحيات.', 'err'); }
 
 /* ---------- نموذج الطالب ---------- */
 function teacherOpts(sel){ return staffList().filter(function(t){ return t.active; }).map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); }
@@ -1369,7 +1484,7 @@ function submitStudent(f){
   DB.batch(ops).then(function(){
     if (pin && pp) {
       var msg = 'السلام عليكم ورحمة الله،\nيمكنكم متابعة تقدّم ابنكم ' + name + ' في ' + CFG().name + ' عبر الرابط:\n' + CFG().siteUrl + '\nاختر «متابعة تقدّم ابني» وأدخل:\nرقم الجوال: ' + pp + '\nرمز الدخول: ' + pin;
-      setModalBody('<div class="done-box"><div class="ok">✓</div><h3>تم الحفظ</h3><p>رمز دخول وليّ الأمر: <b style="font-size:1.3rem;letter-spacing:2px">' + esc(pin) + '</b></p><div class="mfoot" style="justify-content:center"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(pp, msg)) + '">إرسال الرمز لوليّ الأمر عبر واتساب</a><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
+      setModalBody('<div class="done-box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>تم الحفظ</h3><p>رمز دخول وليّ الأمر: <b style="font-size:1.3rem;letter-spacing:2px">' + esc(pin) + '</b></p><div class="mfoot" style="justify-content:center"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(pp, msg)) + '">إرسال الرمز لوليّ الأمر عبر واتساب</a><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
     } else { closeModal(); toast('تم الحفظ'); }
   }, fail);
 }
@@ -1419,7 +1534,7 @@ function submitTeacher(f){
   DB.batch(ops).then(function(){
     if (pin) {
       var msg = 'السلام عليكم أ. ' + name + '،\nرابط نظام متابعة الحفظ في ' + CFG().name + ':\n' + CFG().siteUrl + '\nاختر «دخول المعلمين» وأدخل:\nرقم الجوال: ' + ph + '\nالرقم السري: ' + pin;
-      setModalBody('<div class="done-box"><div class="ok">✓</div><h3>تم الحفظ</h3><p>الرقم السري: <b style="font-size:1.3rem;letter-spacing:2px">' + esc(pin) + '</b></p><div class="mfoot" style="justify-content:center"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(ph, msg)) + '">إرسال بيانات الدخول عبر واتساب</a><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
+      setModalBody('<div class="done-box"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>تم الحفظ</h3><p>الرقم السري: <b style="font-size:1.3rem;letter-spacing:2px">' + esc(pin) + '</b></p><div class="mfoot" style="justify-content:center"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(ph, msg)) + '">إرسال بيانات الدخول عبر واتساب</a><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
     } else { closeModal(); toast('تم الحفظ'); }
   }, fail);
 }
@@ -1533,8 +1648,9 @@ function saveRec(){
     if (nt.r) nx.push('مراجعة ' + rangeFull(nt.r[0], nt.r[1]));
     if (nt.pend.length) nx.push('مراجعة متأخرة ' + nt.pend.map(function(x){ return pagesTxt(x[0], x[1]); }).join('، '));
     var msg = 'السلام عليكم ورحمة الله،\nتسميع ' + s.name + ' في ' + CFG().name + ' (' + fmtDate(R.date) + '):\n' + summary.join('\n') + (me.name ? '\nالمسمّع: ' + me.name : '') + (R.note.trim() ? '\nملاحظة المعلم: ' + R.note.trim() : '') + (nx.length ? '\n\nالمطلوب للتسميع القادم:\n' + nx.join('\n') : '') + '\n\nبارك الله فيكم.';
-    var moved = np.juz !== p.juz && !np.done;
-    setModalBody('<div class="done-box"><div class="ok">✓</div><h3>تم حفظ التسميع</h3>' + (moved ? '<p class="chip gold">🎉 انتقل إلى كشف ' + esc(juzName(np.juz)) + '</p>' : np.done && !p.done ? '<p class="chip gold">🌟 أتمّ المسار كاملًا</p>' : '') + contMsg.map(function(m){ return '<p class="chip gold" style="margin:4px">' + esc(m) + '</p>'; }).join('') +
+    var moved = np.juz !== p.juz && !np.done, cel = moved || (np.done && !p.done) || contMsg.length > 0;
+    if (window.Snd) Snd.play(cel ? 'cel' : 'ok');
+    setModalBody('<div class="done-box' + (cel ? ' cel' : '') + '"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>تم حفظ التسميع</h3>' + (moved ? '<p class="chip gold">🎉 انتقل إلى كشف ' + esc(juzName(np.juz)) + '</p>' : np.done && !p.done ? '<p class="chip gold">🌟 أتمّ المسار كاملًا</p>' : '') + contMsg.map(function(m){ return '<p class="chip gold" style="margin:4px">' + esc(m) + '</p>'; }).join('') +
       '<div class="next" style="text-align:right;margin:10px 0"><b>المطلوب القادم:</b><br>' + (nx.length ? nx.map(esc).join('<br>') : '—') + '</div>' +
       '<div class="mfoot" style="justify-content:center">' + (s.parentPhone ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(s.parentPhone, msg)) + '">إرسال الملخص لوليّ الأمر</a>' : '') +
       '<button class="btn primary" data-act="rec-again" data-id="' + esc(s.id) + '">تسميع المقرر التالي</button><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
@@ -2844,6 +2960,132 @@ Object.assign(XFORMS, {
 });
 XCH.planCalc = planCalc;
 
+/* ===================== التطبيق والعمل دون اتصال ===================== */
+/* عند انقطاع الإنترنت تحفظ قاعدة البيانات كل عملية على الجهاز وترفعها تلقائيًا عند عودة الاتصال،
+   فلا ننتظر ردّ الخادم حتى لا تتوقف الواجهة. */
+var netQueued = 0;
+function queued(p){
+  netQueued++; netBar();
+  p.then(function(){ netQueued--; netBar(); if (!netQueued && navigator.onLine) toast('تم رفع كل ما سُجّل دون اتصال ✓'); },
+    function(e){ netQueued--; netBar(); console.error(e); toast('تعذّر رفع عملية سُجّلت دون اتصال؛ راجع «سجل التسميع» وأعد إدخالها'); });
+}
+function commitOrQueue(p){
+  if (!navigator.onLine) { queued(p); return Promise.resolve(); }
+  var done = false;
+  p.then(function(){ done = true; }, function(){ done = true; });
+  /* اتصال ضعيف: بعد 7 ثوانٍ نعدّها محفوظة على الجهاز وتُرفع حين يستقر الاتصال */
+  return Promise.race([p, new Promise(function(res){ setTimeout(function(){ if (!done) { queued(p); res(); } }, 7000); })]);
+}
+function netBar(){
+  var b = $('#netbar'); if (!b) return;
+  var off = !navigator.onLine, h = '';
+  if (off) h = '<span class="nb-dot off"></span><b>غير متصل بالإنترنت</b><span>ما تسجّله يُحفظ على هذا الجهاز ويُرفع تلقائيًا عند عودة الاتصال' + (netQueued ? ' · <b>' + netQueued + '</b> بانتظار الرفع' : '') + '</span>';
+  else if (netQueued) h = '<span class="nb-dot sync"></span><b>جارٍ رفع ما سُجّل دون اتصال…</b><span>' + netQueued + ' متبقية</span>';
+  b.innerHTML = h; b.hidden = !h; document.body.classList.toggle('netbar-on', !!h);
+}
+function needOnline(what){
+  if (cloudMode && !navigator.onLine) { toast(what + ' يحتاج اتصالًا بالإنترنت'); return true; }
+  return false;
+}
+/* عمليات تحتاج كل البيانات من الخادم، فلا تُنفَّذ دون اتصال */
+var backupOnline = backup;
+backup = function(tag){ if (needOnline('تنزيل النسخة الاحتياطية')) return Promise.reject(new Error('offline')); return backupOnline(tag); };
+var restFileOnline = restFile;
+restFile = function(t){ if (needOnline('الاسترجاع')) { t.value = ''; return; } restFileOnline(t); };
+var delStudentOnline = delStudent;
+delStudent = function(id){ if (needOnline('حذف الطالب نهائيًا')) return; delStudentOnline(id); };
+XCH.restFile = function(t){ restFile(t); };
+
+/* ---------- تثبيت التطبيق ---------- */
+var installEvt = null;
+function inFrame(){ try { return window.top !== window; } catch (e) { return true; } }
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function installDismissed(){ try { return +(localStorage.getItem('hifz-inst-off') || 0) > Date.now(); } catch (e) { return false; } }
+function installPill(){
+  var p = $('#instpill'); if (!p) return;
+  p.hidden = inFrame() || isStandalone() || installDismissed() || !(installEvt || isIOS());
+}
+function doInstall(){
+  if (installEvt) {
+    installEvt.prompt();
+    installEvt.userChoice.then(function(c){ if (c && c.outcome === 'accepted') { installEvt = null; installPill(); } });
+    return;
+  }
+  openModal('تثبيت التطبيق على الآيفون', '<div class="inst">' +
+    '<div class="inst-step"><span class="n">1</span><div><b>افتح الموقع في Safari</b><small>إن كنت في متصفح آخر، انسخ الرابط وافتحه في Safari.</small></div></div>' +
+    '<div class="inst-step"><span class="n">2</span><div><b>اضغط زر المشاركة</b><small>المربع الذي يخرج منه سهم للأعلى، أسفل الشاشة أو أعلاها.</small></div><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 11v9h14v-9"/></svg></div>' +
+    '<div class="inst-step"><span class="n">3</span><div><b>اختر «إضافة إلى الشاشة الرئيسية»</b><small>انزل في القائمة إن لم تجده، ثم اضغط «إضافة».</small></div></div>' +
+    '<p class="muted small" style="margin:12px 0 0">تظهر أيقونة البرنامج على شاشتك، ويفتح كتطبيق مستقل يعمل دون إنترنت بعد أول دخول.</p></div>' +
+    '<div class="mfoot"><button class="btn primary" data-act="close-modal">فهمت</button></div>');
+}
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; installPill(); });
+window.addEventListener('appinstalled', function(){ installEvt = null; installPill(); toast('ثُبّت التطبيق على جهازك ✓'); });
+window.addEventListener('online', netBar);
+window.addEventListener('offline', netBar);
+
+function registerPWA(){
+  if (!$('#netbar')) {
+    var b = document.createElement('div'); b.id = 'netbar'; b.hidden = true; b.setAttribute('role', 'status'); document.body.appendChild(b);
+    var p = document.createElement('div'); p.id = 'instpill'; p.hidden = true;
+    p.innerHTML = '<button class="ip-go" type="button" data-act="pwa-install"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>ثبّت التطبيق</button><button class="ip-x" type="button" data-act="pwa-later" aria-label="إخفاء">×</button>';
+    document.body.appendChild(p);
+  }
+  netBar(); installPill();
+  if (!('serviceWorker' in navigator) || inFrame()) return;
+  if (location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  navigator.serviceWorker.register('sw.js').catch(function(e){ console.warn('sw', e); });
+}
+Object.assign(EXT, {
+  'pwa-install': function(){ doInstall(); },
+  'pwa-later': function(){ try { localStorage.setItem('hifz-inst-off', String(Date.now() + 14 * 864e5)); } catch (e) {} installPill(); }
+});
+
+/* ===================== أصوات الواجهة =====================
+   Web Audio فقط: بلا مكتبات ولا ملفات صوتية ولا اتصال خارجي. لا يصدر صوت إلا بعد ضغطة المستخدم،
+   ويُكتم من زر السماعة (يُحفظ الاختيار على الجهاز). */
+var Snd = (function(){
+  var KEY = 'hifz-sound', ctx = null;
+  function on(){ try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
+  function set(v){ try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
+  function ac(){
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    if (!ctx) ctx = new C();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // نغمة واحدة بغلاف ناعم (هجوم 6ms ثم خفوت أُسّي) حتى لا تُسمع طقطقة
+  function note(c, freq, t, dur, vol, type){
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  var S = {
+    // حفظ التسميع: صعود هادئ بفاصلة ثالثة كبيرة
+    ok: function(c){ var n = c.currentTime; note(c, 523.25, n, 0.16, 0.13); note(c, 659.25, n + 0.09, 0.26, 0.12); },
+    // انتقال كشف أو محطة: ثلاثية صاعدة ثم لمعة خفيفة
+    cel: function(c){ var n = c.currentTime;
+      note(c, 523.25, n, 0.18, 0.12); note(c, 659.25, n + 0.1, 0.2, 0.12); note(c, 783.99, n + 0.2, 0.32, 0.12);
+      note(c, 1046.5, n + 0.32, 0.6, 0.07, 'sine'); note(c, 1053, n + 0.32, 0.6, 0.04, 'sine'); },
+    // تعذّر الحفظ: نغمة منخفضة لطيفة نازلة، غير مزعجة
+    err: function(c){ var n = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(350, n); o.frequency.exponentialRampToValueAtTime(240, n + 0.22);
+      g.gain.setValueAtTime(0.001, n); g.gain.exponentialRampToValueAtTime(0.14, n + 0.01); g.gain.exponentialRampToValueAtTime(0.001, n + 0.24);
+      o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + 0.26); }
+  };
+  return {
+    on: on,
+    play: function(k){ if (!on() || !S[k] || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; try { var c = ac(); if (c) S[k](c); } catch (e) {} },
+    toggle: function(){ var v = !on(); set(v); if (v) this.play('ok'); return v; }
+  };
+})();
+var ICON_SND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+var ICON_SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+function sndBtn(){ var o = Snd.on(); return '<button class="btn xs sndbtn" data-act="snd-toggle" aria-pressed="' + o + '" aria-label="' + (o ? 'كتم أصوات الموقع' : 'تشغيل أصوات الموقع') + '" title="' + (o ? 'الأصوات مفعّلة' : 'الأصوات مكتومة') + '">' + (o ? ICON_SND_ON : ICON_SND_OFF) + '</button>'; }
+
 /* ===================== الأحداث ===================== */
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-act],[data-rec]');
@@ -2885,6 +3127,7 @@ document.addEventListener('click', function(e){
     case 'demo-reset': confirmBox('إعادة البيانات التجريبية لحالتها الأولى؟', 'إعادة الضبط', function(){ Demo.reset(); location.reload(); }, true); break;
     case 'change-pin': openModal('تغيير الرقم السري', '<form data-form="pin" novalidate>' + fld('الرقم السري الجديد', '<input class="in" name="pin" type="password" inputmode="numeric" data-autofocus>') + fld('تأكيده', '<input class="in" name="pin2" type="password" inputmode="numeric">') + '<p class="err" id="formErr"></p><div class="mfoot"><button class="btn primary" type="submit">حفظ</button></div></form>'); break;
     case 'logout': doLogout(); break;
+    case 'snd-toggle': var sv = Snd.toggle(); render(); toast(sv ? 'تم تشغيل الأصوات' : 'تم كتم الأصوات'); break;
     default: if (EXT[a]) EXT[a](b, id, e);
   }
 });
@@ -2935,7 +3178,7 @@ function submitLogin(f){
     if (ok && ok.wait) { ui.err = 'محاولات دخول كثيرة لهذا الرقم. للحماية انتظر ' + waitTxt(ok.wait) + ' ثم حاول مجددًا.'; render(); keepPhone(phone); return; }
     if (ok !== true) { ui.err = 'رقم الجوال أو ' + (kind === 'staff' ? 'الرقم السري' : 'رمز الدخول') + ' غير صحيح'; render(); keepPhone(phone); return; }
     return afterLogin({ kind: kind, phone: phone }).then(function(){ if (S) auditLog('تسجيل دخول', [], 'login'); });
-  }).catch(function(e){ console.error(e); ui.err = 'تعذّر الاتصال، حاول مجددًا'; render(); });
+  }).catch(function(e){ console.error(e); ui.err = navigator.onLine ? 'تعذّر الاتصال، حاول مجددًا' : 'تسجيل الدخول يحتاج اتصالًا بالإنترنت. بعد الدخول مرة واحدة يعمل الموقع دون اتصال.'; render(); });
 }
 function keepPhone(p){ var f = $('#lg-phone'); if (f) { f.value = p; var q = $('#lg-pin'); if (q) q.focus(); } }
 function waitTxt(ms){ var s = Math.ceil(ms / 1000); if (s < 60) return s + ' ثانية'; var m = Math.ceil(s / 60); return m < 60 ? m + ' دقيقة' : Math.ceil(m / 60) + ' ساعة';
@@ -3053,7 +3296,7 @@ function saveHome(id){
   if (t.c) what.push(PART[PLAN_T[t.ct].part] + ' ' + pagesTxt(t.c[0], t.c[1])); if (t.n) what.push('حفظ ' + pagesTxt(t.n[0], t.n[1])); if (t.nOpt) what.push('حفظ ' + pagesTxt(t.nOpt[0], t.nOpt[1])); if (t.r) what.push('مراجعة ' + pagesTxt(t.r[0], t.r[1])); if (t.pend.length) what.push('متأخرة ' + t.pend.length);
   var note = ($('#homeNote') || {}).value || '';
   DB.batch([{ op: 'set', c: 'home', id: uid(), data: { studentId: id, parentPhone: S.phone, date: today(), juz: p.juz, row: p.row, pk: planKey(s), what: what.join(' + '), note: note.trim().slice(0, 150), createdAt: Date.now() } }])
-    .then(function(){ closeModal(); toast('جزاكم الله خيرًا، تم التأكيد'); }, fail);
+    .then(function(){ closeModal(); toast('جزاكم الله خيرًا، تم التأكيد', 'ok'); }, fail);
 }
 function exportStudents(){
   var rows = [['الطالب', 'المعلم', 'المشرف', 'تواصل المشرف', 'جوال وليّ الأمر', 'الموضع', 'الصفحات المحفوظة', 'النسبة %', 'الأجزاء المكتملة', 'آخر تسميع', 'مؤرشف']];
@@ -3146,13 +3389,14 @@ function demoSeed(){
 /* ===================== التشغيل ===================== */
 function boot(){
   DB.init().then(function(){
-    if (cloudMode) return Cloud.get('config', 'center').then(function(c){ D.config = c; if (!c) ui.mode = 'setup'; }, function(){});
+    if (cloudMode) return Cloud.get('config', 'center').then(function(c){ D.config = c; if (!c && navigator.onLine) ui.mode = 'setup'; if (!c && !navigator.onLine) throw new Error('offline-first-run'); }, function(e){ if (!navigator.onLine) throw e; });
     return DB.get('config', 'center').then(function(c){ D.config = c; });
   }).then(function(){ return ui.mode === 'setup' ? null : DB.restore(); })
     .then(function(sess){ if (sess) return afterLogin(sess); render(); })
-    .catch(function(e){ console.error(e); $('#app').innerHTML = '<div class="landing"><div class="card" style="max-width:420px;text-align:center"><h2>تعذّر الاتصال</h2><p class="muted">تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</p><button class="btn primary" onclick="location.reload()">إعادة المحاولة</button></div></div>'; });
+    .catch(function(e){ console.error(e); $('#app').innerHTML = '<div class="landing"><div class="card" style="max-width:420px;text-align:center"><h2>تعذّر الاتصال</h2><p class="muted">' + (navigator.onLine ? 'تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.' : 'أنت غير متصل بالإنترنت. أول فتح للموقع على أي جهاز يحتاج اتصالًا، وبعده يعمل دون إنترنت.') + '</p><button class="btn primary" onclick="location.reload()">إعادة المحاولة</button></div></div>'; });
 }
 boot();
+registerPWA();
 </script>
 </body>
 </html>
