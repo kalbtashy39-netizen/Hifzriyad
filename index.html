@@ -157,6 +157,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
 .trend.up{background:#DCEBE2;color:#0B5A3E;border-color:#BFD9C9}.trend.down{background:#F4DAD3;color:#9A2F20;border-color:#E8C2B8}.trend.flat{background:var(--soft);color:var(--mut);border-color:var(--line)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
 .kpi{background:var(--paper);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){.kpis.k3{grid-template-columns:1fr 1fr 1fr}.kpis.k3 .kpi{padding:10px 8px}.kpis.k3 .kl{font-size:.74rem}.kpis.k3 .kl svg{display:none}}
+.stat.lv span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.stat.lv.h span::before{background:#0E7A54}.stat.lv.r span::before{background:#3A63B8;border-radius:2px}.stat.lv.t span::before{background:#A8740F;border-radius:1px;transform:rotate(45deg) scale(.85)}
 .kpi .kl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--mut)}
 .kpi b{font-size:1.35rem;font-weight:800;color:var(--ink);line-height:1.3}
 .kpi .kv{font-size:.85rem;color:var(--mut)}
@@ -826,11 +830,12 @@ function sStats(s){
     if (r.date.slice(0, 7) === mk) { grps[r.grp] = 1; if (r.part === 'n' && r.hg >= 1) pagesM += (r.to - r.from + 1); }
     if (r.hg === 0) retakes++;
   });
-  var avg = last10.length ? last10.reduce(function(a, r){ return a + r.hg; }, 0) / last10.length : null;
+  var av = function(a, f){ return a.length ? a.reduce(function(x, r){ return x + r[f]; }, 0) / a.length : null; };
+  var avg = av(last10, 'hg'), avgN = av(rs.filter(function(r){ return r.part === 'n'; }).slice(0, 10), 'hg'), avgR = av(rs.filter(function(r){ return r.part !== 'n'; }).slice(0, 10), 'hg'), avgT = av(last10, 'tg');
   var mem = memorized(s);
-  return { mem: mem, pct: mem / TOTAL_PAGES * 100, juz: juzDone(s), pagesM: pagesM, sessM: Object.keys(grps).length, avg: avg, retakes: retakes, last: s.lastDate || null, recs: rs };
+  return { mem: mem, pct: mem / TOTAL_PAGES * 100, juz: juzDone(s), pagesM: pagesM, sessM: Object.keys(grps).length, avg: avg, avgN: avgN, avgR: avgR, avgT: avgT, retakes: retakes, last: s.lastDate || null, recs: rs };
 }
-function avgLabel(a){ if (a == null) return '—'; var g = a >= 2.5 ? 3 : a >= 1.5 ? 2 : a >= 0.75 ? 1 : 0; return HL[g]; }
+function avgLabel(a, labels){ if (a == null) return '—'; var g = a >= 2.5 ? 3 : a >= 1.5 ? 2 : a >= 0.75 ? 1 : 0; return (labels || HL)[g]; }
 function isLate(s){
   if (typeof activeAbsence === 'function' && activeAbsence(s)) return false;
   var last = s.lastDate || '';
@@ -1199,7 +1204,7 @@ function recItem(r, showStudent){
   var st = D.students[r.studentId];
   return '<div class="rcard t-' + r.part + '"><div class="l1"><span class="rtype">' + PART[r.part] + '</span><b>' + esc(rangeFull(r.from, r.to)) + '</b>' +
     (showStudent && st ? '<span class="muted">—</span><button class="linkbtn" data-act="open-student" data-id="' + esc(st.id) + '">' + esc(st.name) + '</button>' : '') + '</div>' +
-    '<div class="l1"><span class="gtag g' + r.hg + '">الحفظ: ' + HL_LONG[r.hg] + (r.he ? ' (' + r.he + ' خطأ)' : '') + '</span><span class="gtag g' + r.tg + '">التجويد: ' + TL[r.tg] + (r.te ? ' (' + r.te + ')' : '') + '</span>' +
+    '<div class="l1"><span class="gtag g' + r.hg + '">' + hName(r.part) + ': ' + HL_LONG[r.hg] + (r.he ? ' (' + r.he + ' خطأ)' : '') + '</span><span class="gtag g' + r.tg + '">التجويد: ' + TL[r.tg] + (r.te ? ' (' + r.te + ')' : '') + '</span>' +
     (r.teacherName ? '<span class="reciter">المسمّع: <b>' + esc(r.teacherName) + '</b></span>' : '') +
     (S.kind === 'staff' && (isAdmin() || r.teacherPhone === S.phone) ? '<button class="btn xs danger" data-act="del-rec" data-id="' + esc(r.id) + '">حذف</button>' : '') + '</div>' +
     marksView(r) + (r.note ? '<div class="note">📝 ' + esc(r.note) + '</div>' : '') +
@@ -1219,23 +1224,28 @@ function recsByDay(rs, showStudent){
 function score(a){ return Math.round(a / 3 * 100); }
 function pct(a){ return '<bdi dir="ltr">' + score(a) + '%</bdi>'; }
 function gradeOf(a){ return a >= 2.5 ? 3 : a >= 1.5 ? 2 : a >= 0.75 ? 1 : 0; }
+/* التقييم ثلاثة مستويات: الحفظ (من الحفظ الجديد)، والمراجعة (من كل أنواع المراجعة)، والتجويد (من الجميع) */
+function hName(part){ return part === 'n' ? 'الحفظ' : 'المراجعة'; }
+function gTxt(a, labels){ return a == null ? '—' : labels[gradeOf(a)] + ' ' + score(a) + '%'; }
+function scoreTxt(a){ return a == null ? '—' : score(a) + '%'; }
 function periodStats(rs, keyLen){
   var m = {};
   rs.forEach(function(r){
-    var k = r.date.slice(0, keyLen), x = m[k] || (m[k] = { h: 0, t: 0, n: 0, pages: 0, grps: {}, ret: 0 });
-    x.h += r.hg; x.t += r.tg; x.n++; x.grps[r.grp] = 1; if (r.hg === 0) x.ret++;
+    var k = r.date.slice(0, keyLen), x = m[k] || (m[k] = { h: 0, hn: 0, r: 0, rn: 0, t: 0, o: 0, n: 0, pages: 0, grps: {}, ret: 0 });
+    if (r.part === 'n') { x.h += r.hg; x.hn++; } else { x.r += r.hg; x.rn++; }
+    x.o += r.hg; x.t += r.tg; x.n++; x.grps[r.grp] = 1; if (r.hg === 0) x.ret++;
     if (r.part === 'n' && r.hg >= 1) x.pages += r.to - r.from + 1;
   });
-  Object.keys(m).forEach(function(k){ var x = m[k]; x.ah = x.h / x.n; x.at = x.t / x.n; x.sess = Object.keys(x.grps).length; });
+  Object.keys(m).forEach(function(k){ var x = m[k]; x.ah = x.hn ? x.h / x.hn : null; x.ar = x.rn ? x.r / x.rn : null; x.at = x.t / x.n; x.ao = x.o / x.n; x.sess = Object.keys(x.grps).length; });
   return m;
 }
 function monthLabel(ym, withYear){ try { var p = ym.split('-'); return new Intl.DateTimeFormat('ar-OM-u-nu-latn', withYear ? { month: 'short', year: 'numeric' } : { month: 'short' }).format(new Date(+p[0], +p[1] - 1, 1)); } catch (e) { return ym; } }
 function lastMonths(n){ var out = [], d = new Date(); d.setDate(1); for (var i = 0; i < n; i++) { out.unshift(d.getFullYear() + '-' + pad(d.getMonth() + 1)); d.setMonth(d.getMonth() - 1); } return out; }
-var CH = { h: '#0E7A54', t: '#A8740F', grid: '#DDD5C2', axis: '#B9AF97', txt: '#5F6A64', ink: '#25322C', surf: '#F3EEE1' };
+var CH = { h: '#0E7A54', r: '#3A63B8', t: '#A8740F', grid: '#DDD5C2', axis: '#B9AF97', txt: '#5F6A64', ink: '#25322C', surf: '#F3EEE1' };
 function niceStep(max){ var raw = max / 4 || 1, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 function tipAttr(o){ return ' data-tip="' + esc(JSON.stringify(o)) + '" tabindex="0" role="img" aria-label="' + esc(o.t + ': ' + o.rows.map(function(r){ return r.l + ' ' + r.v; }).join('، ')) + '"'; }
-function keySvg(c, shape){ return '<svg width="28" height="12" aria-hidden="true"><line x1="1" x2="27" y1="6" y2="6" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>' + (shape === 'd' ? '<rect x="10" y="2" width="8" height="8" transform="rotate(45 14 6)" fill="' + c + '" stroke="' + CH.surf + '" stroke-width="1.5"/>' : '<circle cx="14" cy="6" r="4" fill="' + c + '" stroke="' + CH.surf + '" stroke-width="1.5"/>') + '</svg>'; }
-function gradeCell(a, labels){ var g = gradeOf(a); return '<span class="gcell"><i class="gdot g' + g + '"></i>' + labels[g] + ' <span class="num">' + pct(a) + '</span></span>'; }
+function keySvg(c, shape){ return '<svg width="28" height="12" aria-hidden="true"><line x1="1" x2="27" y1="6" y2="6" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>' + (shape === 's' ? '<rect x="10" y="2" width="8" height="8" rx="1.5" fill="' + c + '" stroke="' + CH.surf + '" stroke-width="1.5"/>' : shape === 'd' ? '<rect x="10" y="2" width="8" height="8" transform="rotate(45 14 6)" fill="' + c + '" stroke="' + CH.surf + '" stroke-width="1.5"/>' : '<circle cx="14" cy="6" r="4" fill="' + c + '" stroke="' + CH.surf + '" stroke-width="1.5"/>') + '</svg>'; }
+function gradeCell(a, labels){ if (a == null) return '<span class="muted">—</span>'; var g = gradeOf(a); return '<span class="gcell"><i class="gdot g' + g + '"></i>' + labels[g] + ' <span class="num">' + pct(a) + '</span></span>'; }
 function levelReport(s, rs){
   if (!rs.length) return '<section class="section"><h2 class="stitle">تقرير المستوى والتقدّم</h2><div class="card">' + supBox(s) + '<p class="empty">يظهر التقرير بعد أول تسميع مسجّل.</p></div></section>';
   var M = periodStats(rs, 7), Y = periodStats(rs, 4);
@@ -1244,13 +1254,13 @@ function levelReport(s, rs){
   var withData = months.filter(function(k){ return M[k]; });
   var trend = '';
   if (withData.length >= 2) {
-    var a = M[withData[withData.length - 1]].ah, b = M[withData[withData.length - 2]].ah, df = a - b;
+    var a = M[withData[withData.length - 1]].ao, b = M[withData[withData.length - 2]].ao, df = a - b;
     trend = df > 0.15 ? '<span class="trend up">▲ تحسّن عن الشهر السابق</span>' : df < -0.15 ? '<span class="trend down">▼ تراجع عن الشهر السابق</span>' : '<span class="trend flat">● مستوى ثابت مقارنة بالشهر السابق</span>';
   }
   var cur = M[monthKey()], yr = Y[String(new Date().getFullYear())], yNow = new Date().getFullYear();
-  function kpi(key, label, a, labels){ return '<div class="kpi"><span class="kl">' + (key ? keySvg(key === 'h' ? CH.h : CH.t, key === 'h' ? 'c' : 'd') : '') + label + '</span><b>' + (a == null ? '—' : labels[gradeOf(a)]) + '</b>' + (a == null ? '' : '<span class="kv">' + pct(a) + '</span>') + '</div>'; }
-  var tiles = '<div class="kpis">' + kpi('h', 'الحفظ — هذا الشهر', cur ? cur.ah : null, HL) + kpi('t', 'التجويد — هذا الشهر', cur ? cur.at : null, TL) +
-    kpi('h', 'الحفظ — عام ' + yNow, yr ? yr.ah : null, HL) + '<div class="kpi"><span class="kl">صفحات جديدة — عام ' + yNow + '</span><b>' + (yr ? yr.pages : 0) + '</b><span class="kv">صفحة</span></div></div>';
+  function kpi(key, label, a, labels){ return '<div class="kpi"><span class="kl">' + (key ? keySvg(CH[key], { h: 'c', r: 's', t: 'd' }[key]) : '') + label + '</span><b>' + (a == null ? '—' : labels[gradeOf(a)]) + '</b>' + (a == null ? '' : '<span class="kv">' + pct(a) + '</span>') + '</div>'; }
+  var tiles = '<div class="kpis k3">' + kpi('h', 'مستوى الحفظ — هذا الشهر', cur ? cur.ah : null, HL) + kpi('r', 'مستوى المراجعة — هذا الشهر', cur ? cur.ar : null, HL) + kpi('t', 'مستوى التجويد — هذا الشهر', cur ? cur.at : null, TL) +
+    kpi('h', 'مستوى الحفظ — عام ' + yNow, yr ? yr.ah : null, HL) + kpi('r', 'مستوى المراجعة — عام ' + yNow, yr ? yr.ar : null, HL) + kpi('t', 'مستوى التجويد — عام ' + yNow, yr ? yr.at : null, TL) + '</div>';
 
   var narrow = window.innerWidth < 600, n = months.length, W = narrow ? 360 : 680;
   var pL = 12, pR = narrow ? 42 : 50, pB = 30, pw = W - pL - pR, step = pw / n, fs = narrow ? 12 : 12;
@@ -1264,21 +1274,22 @@ function levelReport(s, rs){
     '<text x="' + (pL + 6) + '" y="' + (Ys(100) + 14) + '" font-size="11" fill="' + CH.txt + '" text-anchor="start">نطاق الامتياز</text>';
   [0, 25, 50, 75, 100].forEach(function(v){ g += '<line x1="' + pL + '" x2="' + (pL + pw) + '" y1="' + Ys(v) + '" y2="' + Ys(v) + '" stroke="' + (v === 0 ? CH.axis : CH.grid) + '" stroke-width="1"/><text class="tick" x="' + (pL + pw + 8) + '" y="' + (Ys(v) + 4) + '" font-size="11.5" fill="' + CH.txt + '" text-anchor="start">' + v + '%</text>'; });
   g += monthAxis(H) + '<line class="xh" x1="0" x2="0" y1="' + pT + '" y2="' + (pT + ph) + '" stroke="' + CH.axis + '" stroke-width="1" opacity="0"/>';
-  function pts(key){ var arr = []; months.forEach(function(k, i){ if (M[k]) arr.push({ i: i, x: X(i), y: Ys(M[k][key] / 3 * 100), v: M[k][key] }); }); return arr; }
+  function pts(key){ var arr = []; months.forEach(function(k, i){ if (M[k] && M[k][key] != null) arr.push({ i: i, x: X(i), y: Ys(M[k][key] / 3 * 100), v: M[k][key] }); }); return arr; }
   function line(arr, c){
     var out = '', seg = [];
     arr.forEach(function(q, j){ seg.push(q); var nx = arr[j + 1]; if (!nx || nx.i !== q.i + 1) { if (seg.length > 1) out += '<polyline fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + seg.map(function(z){ return z.x.toFixed(1) + ',' + z.y.toFixed(1); }).join(' ') + '"/>'; seg = []; } });
     return out;
   }
-  var ph1 = pts('ah'), pt1 = pts('at');
-  g += line(pt1, CH.t) + line(ph1, CH.h);
+  var ph1 = pts('ah'), pr1 = pts('ar'), pt1 = pts('at');
+  g += line(pt1, CH.t) + line(pr1, CH.r) + line(ph1, CH.h);
+  pr1.forEach(function(q){ g += '<rect x="' + (q.x - 4.5).toFixed(1) + '" y="' + (q.y - 4.5).toFixed(1) + '" width="9" height="9" rx="1.5" fill="' + CH.r + '" stroke="' + CH.surf + '" stroke-width="2"/>'; });
   pt1.forEach(function(q){ g += '<rect x="' + (q.x - 4.5).toFixed(1) + '" y="' + (q.y - 4.5).toFixed(1) + '" width="9" height="9" transform="rotate(45 ' + q.x.toFixed(1) + ' ' + q.y.toFixed(1) + ')" fill="' + CH.t + '" stroke="' + CH.surf + '" stroke-width="2"/>'; });
   ph1.forEach(function(q){ g += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="4.5" fill="' + CH.h + '" stroke="' + CH.surf + '" stroke-width="2"/>'; });
   months.forEach(function(k, i){ if (!M[k]) return; var x = M[k];
-    g += '<rect class="hit" x="' + (pL + i * step).toFixed(1) + '" y="' + pT + '" width="' + step.toFixed(1) + '" height="' + ph + '" data-x="' + X(i).toFixed(1) + '" fill="transparent"' + tipAttr({ t: monthLabel(k, true), rows: [{ c: CH.h, k: 'line', l: 'الحفظ', v: HL[gradeOf(x.ah)] + ' · ' + score(x.ah) + '%' }, { c: CH.t, k: 'line', l: 'التجويد', v: TL[gradeOf(x.at)] + ' · ' + score(x.at) + '%' }, { l: 'جلسات التسميع', v: String(x.sess) }] }) + '/>'; });
-  var chart1 = '<figure class="chart"><figcaption><h3>متوسط التقدير الشهري</h3><p>متوسط تقديرات الطالب في كل شهر (الحفظ الجديد والمراجعة)، من الأقدم يسارًا إلى الأحدث يمينًا. مرّر المؤشر على أي شهر لعرض قيمه.</p>' +
-    '<div class="ckey"><span>' + keySvg(CH.h, 'c') + 'الحفظ</span><span>' + keySvg(CH.t, 'd') + 'التجويد</span></div></figcaption>' +
-    '<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="متوسط تقدير الحفظ والتجويد شهريًا">' + g + '</svg></figure>';
+    g += '<rect class="hit" x="' + (pL + i * step).toFixed(1) + '" y="' + pT + '" width="' + step.toFixed(1) + '" height="' + ph + '" data-x="' + X(i).toFixed(1) + '" fill="transparent"' + tipAttr({ t: monthLabel(k, true), rows: [{ c: CH.h, k: 'line', l: 'الحفظ', v: x.ah == null ? 'لا حفظ جديد' : HL[gradeOf(x.ah)] + ' · ' + score(x.ah) + '%' }, { c: CH.r, k: 'line', l: 'المراجعة', v: x.ar == null ? 'لا مراجعة' : HL[gradeOf(x.ar)] + ' · ' + score(x.ar) + '%' }, { c: CH.t, k: 'line', l: 'التجويد', v: TL[gradeOf(x.at)] + ' · ' + score(x.at) + '%' }, { l: 'جلسات التسميع', v: String(x.sess) }] }) + '/>'; });
+  var chart1 = '<figure class="chart"><figcaption><h3>المستوى الشهري: الحفظ والمراجعة والتجويد</h3><p>الحفظ من تسميع الحفظ الجديد، والمراجعة من كل أنواع المراجعة، والتجويد منهما معًا. من الأقدم يسارًا إلى الأحدث يمينًا، ومرّر المؤشر على أي شهر لعرض قيمه.</p>' +
+    '<div class="ckey"><span>' + keySvg(CH.h, 'c') + 'الحفظ</span><span>' + keySvg(CH.r, 's') + 'المراجعة</span><span>' + keySvg(CH.t, 'd') + 'التجويد</span></div></figcaption>' +
+    '<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="مستوى الحفظ والمراجعة والتجويد شهريًا">' + g + '</svg></figure>';
 
   /* --- 2) الصفحات الجديدة كل شهر: أعمدة + خط المتوسط --- */
   var H2 = narrow ? 210 : 230, pT2 = 22, ph2 = H2 - pT2 - pB;
@@ -1305,10 +1316,10 @@ function levelReport(s, rs){
     '<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H2 + '" role="group" aria-label="عدد الصفحات الجديدة شهريًا">' + bars + '</svg></figure>';
 
   /* --- 3) جدول المتوسطات (العرض النصي لكل القيم) --- */
-  function trow(label, x, yearRow){ return '<tr' + (yearRow ? ' class="yr"' : '') + '><td>' + label + '</td><td>' + gradeCell(x.ah, HL) + '</td><td>' + gradeCell(x.at, TL) + '</td><td class="num">' + x.pages + '</td><td class="num">' + x.sess + '</td><td class="num">' + x.ret + '</td></tr>'; }
+  function trow(label, x, yearRow){ return '<tr' + (yearRow ? ' class="yr"' : '') + '><td>' + label + '</td><td>' + gradeCell(x.ah, HL) + '</td><td>' + gradeCell(x.ar, HL) + '</td><td>' + gradeCell(x.at, TL) + '</td><td class="num">' + x.pages + '</td><td class="num">' + x.sess + '</td><td class="num">' + x.ret + '</td></tr>'; }
   var rowsY = Object.keys(Y).sort().reverse().map(function(k){ return trow('عام ' + k, Y[k], true); }).join('');
   var rowsM = months.slice().reverse().filter(function(k){ return M[k]; }).map(function(k){ return trow(esc(monthLabel(k, true)), M[k], false); }).join('');
-  var table = '<div class="scroll-x"><table class="tbl rtable"><thead><tr><th>الفترة</th><th>متوسط الحفظ</th><th>متوسط التجويد</th><th>صفحات جديدة</th><th>جلسات</th><th>مرات الإعادة</th></tr></thead><tbody>' + rowsY + rowsM + '</tbody></table></div>';
+  var table = '<div class="scroll-x"><table class="tbl rtable"><thead><tr><th>الفترة</th><th>الحفظ</th><th>المراجعة</th><th>التجويد</th><th>صفحات جديدة</th><th>جلسات</th><th>مرات الإعادة</th></tr></thead><tbody>' + rowsY + rowsM + '</tbody></table></div>';
 
   return '<section class="section report"><div class="lvl-head"><h2 class="stitle" style="margin:0">تقرير المستوى والتقدّم</h2>' + trend + '</div><div class="card">' + supBox(s) + tiles +
     '<div class="charts">' + chart1 + chart2 + '</div><h3 class="ttl">المتوسطات السنوية والشهرية</h3>' + table + '</div></section>';
@@ -1358,7 +1369,7 @@ function viewStudent(){
     '<div class="row">' + (s.archived ? '' : '<button class="btn primary" data-act="rec" data-id="' + esc(s.id) + '">تسميع</button>') +
     '<button class="btn" data-act="sheet" data-id="' + esc(s.id) + '">عرض الكشف وطباعته</button><button class="btn" data-act="set-pos" data-id="' + esc(s.id) + '">تعديل الموضع</button>' +
     '<button class="btn" data-act="edit-student" data-id="' + esc(s.id) + '">تعديل البيانات</button></div></div>' +
-    '<div class="stats">' + stat(t.mem, 'صفحة محفوظة من 604 (' + t.pct.toFixed(1) + '%)') + stat(t.juz, 'جزء مكتمل') + stat(t.pagesM, 'صفحة حفظ جديد هذا الشهر') + stat(t.sessM, 'جلسة تسميع هذا الشهر') + stat(avgLabel(t.avg), 'متوسط تقدير الحفظ (آخر 10)') + stat(agoText(s.lastDate ? daysAgo(s.lastDate) : null), 'آخر تسميع', isLate(s) ? 'warn' : '') + '</div>' +
+    '<div class="stats">' + stat(t.mem, 'صفحة محفوظة من 604 (' + t.pct.toFixed(1) + '%)') + stat(t.juz, 'جزء مكتمل') + stat(t.pagesM, 'صفحة حفظ جديد هذا الشهر') + stat(t.sessM, 'جلسة تسميع هذا الشهر') + stat(avgLabel(t.avgN), 'مستوى الحفظ (آخر 10)', 'lv h') + stat(avgLabel(t.avgR), 'مستوى المراجعة (آخر 10)', 'lv r') + stat(avgLabel(t.avgT, TL), 'مستوى التجويد (آخر 10)', 'lv t') + stat(agoText(s.lastDate ? daysAgo(s.lastDate) : null), 'آخر تسميع', isLate(s) ? 'warn' : '') + '</div>' +
     subTabs(ui.stab || 'ov') +
     (ui.stab === 'rep' ? reportsTab(s, t.recs) : ui.stab === 'svc' ? servicesTab(s) :
     '<div class="grid2 section"><div class="card"><h2 class="stitle">المطلوب في التسميع القادم</h2><p class="muted small" style="margin-top:-6px">' + esc(posText(s)) + '</p>' + tasksHtml(s) +
@@ -1650,7 +1661,7 @@ function rangeEditor(k, P){
 function partHtml(k, title, rangeHtml, P, pend){
   var c = CFG();
   return '<div class="part' + (P.on ? ' on' : '') + (pend ? ' pend' : '') + '"><div class="part-h"><label class="sw"><input type="checkbox" data-rec="on" data-k="' + k + '"' + (P.on ? ' checked' : '') + '><span>' + title + '</span></label>' + rangeHtml + '</div>' +
-    (P.on ? gradeRow(k, 'h', 'الحفظ', P.hg, P.he, HL) + gradeRow(k, 't', 'التجويد', P.tg, P.te, TL) + (feat('marks') ? '<div style="margin-top:8px">' + marksEditor(k, P) + '</div>' : '') : '<p class="hint" style="margin:6px 0 0">لم يُسمَّع في هذه الجلسة — فعّل المربع لتقييمه.</p>') + '</div>';
+    (P.on ? gradeRow(k, 'h', hName(k === 'n' ? 'n' : 'r'), P.hg, P.he, HL) + gradeRow(k, 't', 'التجويد', P.tg, P.te, TL) + (feat('marks') ? '<div style="margin-top:8px">' + marksEditor(k, P) + '</div>' : '') : '<p class="hint" style="margin:6px 0 0">لم يُسمَّع في هذه الجلسة — فعّل المربع لتقييمه.</p>') + '</div>';
 }
 function gradeRow(k, kind, label, g, e, labels){
   return '<div class="grow"><span class="glbl">' + label + '</span><div class="stepper"><button type="button" data-rec="err" data-k="' + k + '" data-kind="' + kind + '" data-d="-1" aria-label="إنقاص">−</button><b>' + e + '</b><small>خطأ</small><button type="button" data-rec="err" data-k="' + k + '" data-kind="' + kind + '" data-d="1" aria-label="زيادة">+</button></div>' +
@@ -1690,7 +1701,7 @@ function recOps(R, byPhone, byName){
     var mks = Object.keys(P.marks || {}); if (mks.length) rec.marks = mks.map(function(x){ return x.split(':').map(Number); });
     if (part === 'm' && P.hg === 0 && !pending.some(function(x){ return x[0] === P.from && x[1] === P.to; })) pending.push([P.from, P.to]);
     ops.push({ op: 'set', c: 'records', id: uid(), data: rec });
-    summary.push('• ' + PART[part] + ': ' + pagesTxt(P.from, P.to) + ' (' + rangeLabel(P.from, P.to) + ') — الحفظ: ' + HL_LONG[P.hg] + '، التجويد: ' + TL[P.tg]);
+    summary.push('• ' + PART[part] + ': ' + pagesTxt(P.from, P.to) + ' (' + rangeLabel(P.from, P.to) + ') — ' + hName(part) + ': ' + HL_LONG[P.hg] + '، التجويد: ' + TL[P.tg]);
     if (part === 'p' && P.hg >= 1) passedPend[P.pi] = 1;
   });
   pending = pending.filter(function(x, i){ return !passedPend[i]; });
@@ -1811,6 +1822,13 @@ function addDaysTo(s, n){ var d = dateOf(s); d.setDate(d.getDate() + n); return 
 function secHead(t, extra){ return '<h2 class="stitle">' + t + '<span class="sp"></span>' + (extra || '') + '</h2>'; }
 
 /* ---------- الصفحات المحفوظة ومعلومات كل صفحة ---------- */
+// صفحات المحفوظ السابق: ما قبل نقطة البداية (لا تُقيَّم أبدًا في خريطة التثبيت)
+function priorPages(s){
+  var b = s.base, first = null;
+  if (!b) { allRecords().forEach(function(r){ if (r.studentId === s.id && r.juz && (!first || (r.createdAt || 0) < (first.createdAt || 0))) first = r; }); if (first) b = { juz: first.juz, row: first.row || 0 }; }
+  if (!b) return memoPages(s);
+  return memoPages({ path: s.path, pos: { juz: b.juz, row: b.row || 0, nd: false, rd: false, done: false } });
+}
 function memoPages(s){
   var p = sPos(s), path = sPath(s), set = {}, i, k, j, idx = p.done ? path.length : path.indexOf(p.juz);
   for (i = 0; i < idx; i++) { j = path[i]; for (k = JUZ_R[j][0]; k <= JUZ_R[j][1]; k++) set[k] = 1; }
@@ -1834,7 +1852,7 @@ function pageInfo(rs){
   });
   return info;
 }
-var SLEVEL = { strong: ['قوي', '#0E7A54'], good: ['جيد', '#6FA88A'], fade: ['يضعف', '#D2AE52'], weak: ['ضعيف', '#B53A2E'], none: ['لم يُقيَّم بعد', '#C9C1AC'] };
+var SLEVEL = { strong: ['قوي', '#0E7A54'], good: ['جيد', '#6FA88A'], fade: ['يضعف', '#D2AE52'], weak: ['ضعيف', '#B53A2E'], none: ['لم يُقيَّم', '#C9C1AC'] };
 function levelOf(x){
   if (!x) return 'none';
   var base = [0.15, 0.55, 0.8, 1][x.g], d = daysAgo(x.last), decay = d <= 21 ? 1 : Math.max(0.4, 1 - (d - 21) / 120);
@@ -1844,13 +1862,19 @@ function levelOf(x){
 
 /* ---------- 1) خريطة التثبيت ---------- */
 function strengthMap(s, rs){
-  var memo = memoPages(s), info = pageInfo(rs), path = sPath(s), cnt = { strong: 0, good: 0, fade: 0, weak: 0, none: 0 }, rowsH = '';
+  var memo = memoPages(s), prior = priorPages(s), info = pageInfo(rs), path = sPath(s), cnt = { strong: 0, good: 0, fade: 0, weak: 0, none: 0 }, rowsH = '';
   path.forEach(function(j){
     var any = false, cells = '';
     for (var p = JUZ_R[j][0]; p <= JUZ_R[j][1]; p++) {
       if (!memo[p]) { cells += '<i class="sc off" title="ص ' + p + ' — لم تُحفظ بعد"></i>'; continue; }
       any = true;
-      var x = info[p], L = levelOf(x); cnt[L]++;
+      var x = info[p];
+      if (prior[p]) {
+        cnt.none++;
+        cells += '<i class="hit sc pr" style="background:' + SLEVEL.none[1] + '"' + tipData({ t: 'ص ' + p + ' · ' + pageLabel(p), rows: [{ c: SLEVEL.none[1], k: 'bar', l: 'الحالة', v: 'محفوظ سابق، لم يُقيَّم' }].concat(x ? [{ c: CH.r, k: 'bar', l: 'تقييم آخر مراجعة', v: HL[x.g] + ' · ' + shortDate(x.last) }] : []) }) + '></i>';
+        continue;
+      }
+      var L = levelOf(x); cnt[L]++;
       cells += '<i class="hit sc" style="background:' + SLEVEL[L][1] + '"' + tipData({ t: 'ص ' + p + ' · ' + pageLabel(p), rows: [{ c: SLEVEL[L][1], k: 'bar', l: 'الحالة', v: SLEVEL[L][0] }].concat(x ? [{ l: 'آخر تسميع', v: shortDate(x.last) + ' (' + agoText(daysAgo(x.last)) + ')' }, { l: 'آخر تقدير', v: HL[x.g] }, { l: 'مرات الإعادة', v: String(x.re) }] : []) }) + '></i>';
     }
     if (any) rowsH += '<div class="smrow"><span class="smj">' + esc(juzName(j)) + '</span><div class="smcells">' + cells + '</div></div>';
@@ -1859,7 +1883,7 @@ function strengthMap(s, rs){
   if (!total) return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card empty">تظهر الخريطة بعد أن يحفظ الطالب أول صفحة.</div></section>';
   var legend = ['strong', 'good', 'fade', 'weak', 'none'].map(function(k){ return '<span><i style="background:' + SLEVEL[k][1] + '"></i>' + SLEVEL[k][0] + ' <b class="num">' + cnt[k] + '</b></span>'; }).join('');
   var bar = ['strong', 'good', 'fade', 'weak', 'none'].map(function(k){ return cnt[k] ? '<i style="width:' + (cnt[k] / total * 100).toFixed(2) + '%;background:' + SLEVEL[k][1] + '"></i>' : ''; }).join('');
-  return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card"><p class="muted small" style="margin-top:0">كل مربع صفحة من محفوظ الطالب، ولونها حسب نتيجة آخر تسميع لها، والمدة منذ مراجعتها، وعدد مرات إعادتها. مرّر المؤشر على أي صفحة لتفاصيلها. المحفوظ قبل بدء التسجيل في الموقع يبقى رماديًا «لم يُقيَّم بعد» حتى يُراجَع، فيأخذ لونه من نتيجة المراجعة.' + (baseText(s) ? ' <b>نقطة البداية: ' + esc(baseText(s)) + '</b>.' : '') + '</p>' +
+  return '<section class="section">' + secHead('خريطة التثبيت') + '<div class="card"><p class="muted small" style="margin-top:0">كل مربع صفحة من محفوظ الطالب، ولونها حسب نتيجة آخر تسميع لها، والمدة منذ مراجعتها، وعدد مرات إعادتها. مرّر المؤشر على أي صفحة لتفاصيلها. المحفوظ قبل نقطة البداية يبقى رماديًا «لم يُقيَّم»، ونتيجة مراجعته تظهر في «مستوى المراجعة» لا في لون الخريطة.' + (baseText(s) ? ' <b>نقطة البداية: ' + esc(baseText(s)) + '</b>.' : '') + '</p>' +
     '<div class="segbar">' + bar + '</div><div class="smlegend">' + legend + '</div><div class="smap">' + rowsH + '</div></div></section>';
 }
 
@@ -2068,12 +2092,12 @@ function monthlyHtml(s, ym, rs){
   var mr = rs.filter(function(r){ return r.date.slice(0, 7) === ym; }), M = periodStats(mr, 7)[ym], sp = supOf(s), note = (s.mnotes || {})[ym] || '';
   var home = allHome().filter(function(h){ return h.studentId === s.id && h.date.slice(0, 7) === ym; }).length;
   var gi = feat('goals') ? goalInfo(s, rs) : null;
-  var rows = mr.map(function(r){ return '<tr><td>' + esc(shortDate(r.date)) + '</td><td>' + PART[r.part] + '</td><td>' + esc(rangeFull(r.from, r.to)) + '</td><td>' + HL[r.hg] + '</td><td>' + TL[r.tg] + '</td><td>' + esc(r.teacherName || '') + '</td></tr>'; }).join('');
+  var rows = mr.map(function(r){ return '<tr><td>' + esc(shortDate(r.date)) + '</td><td>' + PART[r.part] + '</td><td>' + esc(rangeFull(r.from, r.to)) + '</td><td>' + hName(r.part) + ': ' + HL[r.hg] + '</td><td>' + TL[r.tg] + '</td><td>' + esc(r.teacherName || '') + '</td></tr>'; }).join('');
   return '<div class="mrep"><div class="mrep-h">' + EMBLEM.replace('class="emb"', 'class="emb" style="width:52px;height:52px"') + '<div><h2>' + esc(CFG().name) + '</h2><div>التقرير الشهري — ' + esc(monthLabel(ym, true)) + '</div></div></div>' +
     '<table class="mrep-info"><tr><td>الطالب: <b>' + esc(s.name) + '</b></td><td>المعلم: <b>' + esc(s.teacherName || '') + '</b></td></tr><tr><td>المشرف: <b>' + esc(sp.name || '—') + '</b>' + (sp.phone ? ' (<bdi dir="ltr">' + esc(sp.phone) + '</bdi>)' : '') + '</td><td>الموضع: <b>' + esc(posText(s)) + '</b></td></tr></table>' +
-    '<div class="mrep-k"><div><span>جلسات التسميع</span><b>' + (M ? M.sess : 0) + '</b></div><div><span>صفحات حفظ جديد</span><b>' + (M ? M.pages : 0) + '</b></div><div><span>متوسط الحفظ</span><b>' + (M ? HL[gradeOf(M.ah)] + ' ' + score(M.ah) + '%' : '—') + '</b></div><div><span>متوسط التجويد</span><b>' + (M ? TL[gradeOf(M.at)] + ' ' + score(M.at) + '%' : '—') + '</b></div><div><span>مرات الإعادة</span><b>' + (M ? M.ret : 0) + '</b></div><div><span>مراجعات منزلية مؤكدة</span><b>' + home + '</b></div></div>' +
+    '<div class="mrep-k"><div><span>جلسات التسميع</span><b>' + (M ? M.sess : 0) + '</b></div><div><span>صفحات حفظ جديد</span><b>' + (M ? M.pages : 0) + '</b></div><div><span>مستوى الحفظ</span><b>' + gTxt(M && M.ah, HL) + '</b></div><div><span>مستوى المراجعة</span><b>' + gTxt(M && M.ar, HL) + '</b></div><div><span>مستوى التجويد</span><b>' + gTxt(M && M.at, TL) + '</b></div><div><span>مرات الإعادة</span><b>' + (M ? M.ret : 0) + '</b></div><div><span>مراجعات منزلية مؤكدة</span><b>' + home + '</b></div></div>' +
     (gi ? '<p class="mrep-g">هدف الختم: حتى نهاية ' + esc(juzName(gi.juz)) + ' قبل ' + esc(fmtDate(gi.date)) + ' — ' + ({ done: 'تحقّق الهدف', on: 'يسير حسب الخطة', behind: 'متأخر عن الخطة', late: 'انتهى الموعد' }[gi.st]) + '</p>' : '') +
-    '<h3>تفاصيل التسميع</h3>' + (rows ? '<table class="mrep-t"><thead><tr><th>التاريخ</th><th>النوع</th><th>الصفحات</th><th>الحفظ</th><th>التجويد</th><th>المسمّع</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>لا يوجد تسميع مسجّل في هذا الشهر.</p>') +
+    '<h3>تفاصيل التسميع</h3>' + (rows ? '<table class="mrep-t"><thead><tr><th>التاريخ</th><th>النوع</th><th>الصفحات</th><th>التقدير</th><th>التجويد</th><th>المسمّع</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>لا يوجد تسميع مسجّل في هذا الشهر.</p>') +
     '<h3>ملاحظة المشرف</h3><div class="mrep-n">' + (note ? esc(note).replace(/\n/g, '<br>') : '<span class="lines"></span><span class="lines"></span>') + '</div>' +
     '<div class="csign" style="margin-top:22px"><div><span>المشرف</span><b>' + esc(sp.name || '..................') + '</b></div><div><span>توقيع وليّ الأمر</span><b>..................</b></div></div></div>';
 }
@@ -2088,7 +2112,7 @@ function monthlyCard(s, rs){
 function monthlyWaText(s, ym, rs){
   var mr = rs.filter(function(r){ return r.date.slice(0, 7) === ym; }), M = periodStats(mr, 7)[ym], note = (s.mnotes || {})[ym];
   return 'السلام عليكم ورحمة الله،\nالتقرير الشهري لـ' + s.name + ' في ' + CFG().name + ' (' + monthLabel(ym, true) + '):\n' +
-    '• جلسات التسميع: ' + (M ? M.sess : 0) + '\n• صفحات حفظ جديد: ' + (M ? M.pages : 0) + '\n• متوسط الحفظ: ' + (M ? HL[gradeOf(M.ah)] + ' (' + score(M.ah) + '%)' : '—') + '\n• متوسط التجويد: ' + (M ? TL[gradeOf(M.at)] + ' (' + score(M.at) + '%)' : '—') +
+    '• جلسات التسميع: ' + (M ? M.sess : 0) + '\n• صفحات حفظ جديد: ' + (M ? M.pages : 0) + '\n• مستوى الحفظ: ' + gTxt(M && M.ah, HL) + '\n• مستوى المراجعة: ' + gTxt(M && M.ar, HL) + '\n• مستوى التجويد: ' + gTxt(M && M.at, TL) +
     '\n• الموضع الحالي: ' + posText(s) + (note ? '\n\nملاحظة المشرف: ' + note : '') + '\n\nيمكنكم الاطلاع على التقرير كاملًا في الموقع:\n' + CFG().siteUrl;
 }
 
@@ -2129,7 +2153,7 @@ function supervisorDash(){
   var all = activeStudents(), recs = allRecords(), mk = monthKey(), pk = prevMonthKey(), byS = {};
   recs.forEach(function(r){ (byS[r.studentId] = byS[r.studentId] || []).push(r); });
   var M = periodStats(recs.filter(function(r){ return r.date.slice(0, 7) === mk; }), 7)[mk];
-  var moves = all.map(function(s){ var st = periodStats(byS[s.id] || [], 7); return st[mk] && st[pk] ? { s: s, d: st[mk].ah - st[pk].ah, now: st[mk].ah } : null; }).filter(Boolean).sort(function(a, b){ return b.d - a.d; });
+  var moves = all.map(function(s){ var st = periodStats(byS[s.id] || [], 7); return st[mk] && st[pk] ? { s: s, d: st[mk].ao - st[pk].ao, now: st[mk].ao } : null; }).filter(Boolean).sort(function(a, b){ return b.d - a.d; });
   var up = moves.filter(function(x){ return x.d > 0.05; }).slice(0, 3), down = moves.filter(function(x){ return x.d < -0.05; }).reverse().slice(0, 3);
   var audN = vals(D.audios).filter(function(a){ return !a.review; }).length;
   function mv(list, cls){ return list.length ? '<ul class="list">' + list.map(function(x){ return '<li class="between"><button class="linkbtn" data-act="open-student" data-id="' + esc(x.s.id) + '">' + esc(x.s.name) + '</button><span class="trend ' + cls + '">' + (x.d > 0 ? '▲ +' : '▼ ') + Math.round(x.d / 3 * 100) + ' نقطة · الآن ' + pct(x.now) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted small" style="margin:0">لا يوجد بعد (يحتاج بيانات الشهرين).</p>'; }
@@ -2140,17 +2164,17 @@ function supervisorDash(){
     return '<tr><td><b>' + esc(t.name) + '</b></td><td class="num">' + mine.length + '</td><td class="num">' + Object.keys(g).length + '</td><td class="num">' + Object.keys(gw).length + '</td><td>' + (late ? '<span class="chip red">' + late + '</span>' : '<span class="chip">0</span>') + '</td></tr>';
   }).join('');
   return '<section class="section">' + secHead('لوحة المشرف العام', '<button class="btn xs" data-act="prog-report">تقرير البرنامج الشهري</button>') +
-    '<div class="kpis"><div class="kpi"><span class="kl">طلاب نشطون</span><b>' + all.length + '</b></div><div class="kpi"><span class="kl">جلسات هذا الشهر</span><b>' + (M ? M.sess : 0) + '</b></div><div class="kpi"><span class="kl">صفحات جديدة هذا الشهر</span><b>' + (M ? M.pages : 0) + '</b></div><div class="kpi"><span class="kl">متوسط الحفظ هذا الشهر</span><b>' + (M ? score(M.ah) + '%' : '—') + '</b></div><div class="kpi"><span class="kl">بحاجة إلى تسميع</span><b>' + all.filter(isLate).length + '</b></div>' + (feat('audio') ? '<div class="kpi"><span class="kl">تسجيلات لم تُقيَّم</span><b>' + audN + '</b></div>' : '') + '</div>' +
+    '<div class="kpis"><div class="kpi"><span class="kl">طلاب نشطون</span><b>' + all.length + '</b></div><div class="kpi"><span class="kl">جلسات هذا الشهر</span><b>' + (M ? M.sess : 0) + '</b></div><div class="kpi"><span class="kl">صفحات جديدة هذا الشهر</span><b>' + (M ? M.pages : 0) + '</b></div><div class="kpi"><span class="kl">' + keySvg(CH.h, 'c') + 'الحفظ هذا الشهر</span><b>' + scoreTxt(M && M.ah) + '</b></div><div class="kpi"><span class="kl">' + keySvg(CH.r, 's') + 'المراجعة هذا الشهر</span><b>' + scoreTxt(M && M.ar) + '</b></div><div class="kpi"><span class="kl">' + keySvg(CH.t, 'd') + 'التجويد هذا الشهر</span><b>' + scoreTxt(M && M.at) + '</b></div><div class="kpi"><span class="kl">بحاجة إلى تسميع</span><b>' + all.filter(isLate).length + '</b></div>' + (feat('audio') ? '<div class="kpi"><span class="kl">تسجيلات لم تُقيَّم</span><b>' + audN + '</b></div>' : '') + '</div>' +
     '<div class="grid2" style="margin-top:12px"><div class="card"><h3 class="ttl" style="margin-top:0">الأكثر تحسّنًا هذا الشهر</h3>' + mv(up, 'up') + '</div><div class="card"><h3 class="ttl" style="margin-top:0">الأكثر تراجعًا هذا الشهر</h3>' + mv(down, 'down') + '</div></div>' +
     '<div class="card scroll-x" style="margin-top:12px"><h3 class="ttl" style="margin-top:0">عبء المعلمين</h3><table class="tbl"><thead><tr><th>المعلم</th><th>طلابه</th><th>جلسات هذا الشهر</th><th>آخر 7 أيام</th><th>طلاب متأخرون</th></tr></thead><tbody>' + tRows + '</tbody></table><p class="hint">الجلسات تُحسب للمسمّع، ولو كان الطالب لمعلم آخر.</p></div></section>';
 }
 function programReportHtml(ym){
   var all = activeStudents(), recs = allRecords().filter(function(r){ return r.date.slice(0, 7) === ym; }), M = periodStats(recs, 7)[ym], byS = {};
   recs.forEach(function(r){ (byS[r.studentId] = byS[r.studentId] || []).push(r); });
-  var rows = all.map(function(s){ var x = periodStats(byS[s.id] || [], 7)[ym]; return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.teacherName || '') + '</td><td>' + (x ? x.sess : 0) + '</td><td>' + (x ? x.pages : 0) + '</td><td>' + (x ? score(x.ah) + '%' : '—') + '</td><td>' + (x ? score(x.at) + '%' : '—') + '</td><td>' + esc(posText(s)) + '</td></tr>'; }).join('');
+  var rows = all.map(function(s){ var x = periodStats(byS[s.id] || [], 7)[ym]; return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.teacherName || '') + '</td><td>' + (x ? x.sess : 0) + '</td><td>' + (x ? x.pages : 0) + '</td><td>' + scoreTxt(x && x.ah) + '</td><td>' + scoreTxt(x && x.ar) + '</td><td>' + scoreTxt(x && x.at) + '</td><td>' + esc(posText(s)) + '</td></tr>'; }).join('');
   return '<div class="mrep"><div class="mrep-h">' + EMBLEM.replace('class="emb"', 'class="emb" style="width:52px;height:52px"') + '<div><h2>' + esc(CFG().name) + '</h2><div>تقرير البرنامج الشهري — ' + esc(monthLabel(ym, true)) + '</div></div></div>' +
-    '<div class="mrep-k"><div><span>عدد الطلاب</span><b>' + all.length + '</b></div><div><span>جلسات التسميع</span><b>' + (M ? M.sess : 0) + '</b></div><div><span>صفحات حفظ جديد</span><b>' + (M ? M.pages : 0) + '</b></div><div><span>متوسط الحفظ</span><b>' + (M ? score(M.ah) + '%' : '—') + '</b></div><div><span>متوسط التجويد</span><b>' + (M ? score(M.at) + '%' : '—') + '</b></div><div><span>مرات الإعادة</span><b>' + (M ? M.ret : 0) + '</b></div></div>' +
-    '<h3>تفاصيل الطلاب</h3><table class="mrep-t"><thead><tr><th>الطالب</th><th>المعلم</th><th>جلسات</th><th>صفحات جديدة</th><th>الحفظ</th><th>التجويد</th><th>الموضع</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    '<div class="mrep-k"><div><span>عدد الطلاب</span><b>' + all.length + '</b></div><div><span>جلسات التسميع</span><b>' + (M ? M.sess : 0) + '</b></div><div><span>صفحات حفظ جديد</span><b>' + (M ? M.pages : 0) + '</b></div><div><span>مستوى الحفظ</span><b>' + scoreTxt(M && M.ah) + '</b></div><div><span>مستوى المراجعة</span><b>' + scoreTxt(M && M.ar) + '</b></div><div><span>مستوى التجويد</span><b>' + scoreTxt(M && M.at) + '</b></div><div><span>مرات الإعادة</span><b>' + (M ? M.ret : 0) + '</b></div></div>' +
+    '<h3>تفاصيل الطلاب</h3><table class="mrep-t"><thead><tr><th>الطالب</th><th>المعلم</th><th>جلسات</th><th>صفحات جديدة</th><th>الحفظ</th><th>المراجعة</th><th>التجويد</th><th>الموضع</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 }
 
 /* ---------- 12) التسجيل الصوتي (يُحفظ داخل قاعدة البيانات على أجزاء) ---------- */
@@ -3295,7 +3319,7 @@ function omrPageHtml(sh){
   OMR.CORN.forEach(function(c){ h += '<i class="omk" style="left:' + (c[0] - OMR.MK / 2) + 'mm;top:' + (c[1] - OMR.MK / 2) + 'mm"></i>'; });
   bits.forEach(function(v, i){ if (v) h += '<i class="obit" style="left:' + (OMR.BX + i * OMR.BSTEP - OMR.BSIZE / 2) + 'mm;top:' + (OMR.BY - OMR.BSIZE / 2) + 'mm"></i>'; });
   h += '<div class="ohead" style="top:10mm"><b>استمارة تسميع — ' + esc(CFG().name) + '</b><span>المعلم: ' + esc(sh.byName || '') + '</span><span>التاريخ: ..................</span></div>';
-  h += '<div class="ohint" style="top:17.5mm">ظلّل دائرة واحدة لعدد الأخطاء في الحفظ وأخرى في التجويد. ظلّل «لم يُسمَّع» للجزء الذي لم يُسمَّع، و«غائب» للطالب الغائب. ثم صوّر الورقة كاملة بزواياها الأربع.</div>';
+  h += '<div class="ohint" style="top:17.5mm">ظلّل دائرة واحدة لعدد الأخطاء في الحفظ أو المراجعة، وأخرى في التجويد. ظلّل «لم يُسمَّع» للجزء الذي لم يُسمَّع، و«غائب» للطالب الغائب. ثم صوّر الورقة كاملة بزواياها الأربع.</div>';
   sh.rows.forEach(function(r, i){
     var b = L[i];
     h += '<div class="oblock" style="top:' + b.y0 + 'mm;height:' + (b.y1 - b.y0) + 'mm"></div>';
@@ -3305,7 +3329,7 @@ function omrPageHtml(sh){
       var y = b.parts[j].y;
       h += '<div class="opart" style="top:' + (y - 2.4) + 'mm"><b>' + esc(omrPartLabel(p)) + '</b> ' + esc(pagesTxt(p.from, p.to)) + '</div>';
       h += omrBubble(OMR.NX, y, '') + '<span class="olbl" style="left:' + (OMR.NX + 3.4) + 'mm;top:' + (y - 2) + 'mm">لم يُسمَّع</span>';
-      h += '<span class="olbl og" style="left:' + (OMR.HX0 + 3.6) + 'mm;top:' + (y - 2) + 'mm">الحفظ</span>';
+      h += '<span class="olbl og" style="left:' + (OMR.HX0 + 3.6) + 'mm;top:' + (y - 2) + 'mm">' + hName(p.k === 'n' ? 'n' : 'r') + '</span>';
       h += '<span class="olbl og" style="left:' + (OMR.TX0 + 3.6) + 'mm;top:' + (y - 2) + 'mm">التجويد</span>';
       for (var v = 0; v <= 6; v++) h += omrBubble(omrHX(v), y, v === 6 ? '6+' : String(v)) + omrBubble(omrTX(v), y, v === 6 ? '6+' : String(v));
     });
@@ -3530,7 +3554,7 @@ function omrReviewHtml(){
     h += '<div class="omrrow' + (r.changed ? ' dim' : '') + '"><div class="between"><b>' + esc(r.name) + '</b>' + st + '</div>';
     r.parts.forEach(function(P, j){
       h += '<div class="omrpart' + (P.on ? ' on' : '') + '"><label class="sw"><input type="checkbox" data-xchange="omrOn" data-i="' + i + '" data-j="' + j + '"' + (P.on ? ' checked' : '') + (r.changed ? ' disabled' : '') + '><span>' + esc(omrPartLabel(P)) + ' <small class="muted">' + esc(pagesTxt(P.from, P.to)) + '</small></span></label>';
-      if (P.on) h += '<div class="omrg"><label>الحفظ <select class="in" data-xchange="omrErr" data-i="' + i + '" data-j="' + j + '" data-kind="h">' + omrOpts(P.he) + '</select></label><span class="gtag g' + P.hg + '">' + HL[P.hg] + '</span>' +
+      if (P.on) h += '<div class="omrg"><label>' + hName(P.k === 'n' ? 'n' : 'r') + ' <select class="in" data-xchange="omrErr" data-i="' + i + '" data-j="' + j + '" data-kind="h">' + omrOpts(P.he) + '</select></label><span class="gtag g' + P.hg + '">' + HL[P.hg] + '</span>' +
         '<label>التجويد <select class="in" data-xchange="omrErr" data-i="' + i + '" data-j="' + j + '" data-kind="t">' + omrOpts(P.te) + '</select></label><span class="gtag g' + P.tg + '">' + TL[P.tg] + '</span></div>';
       if (P.warn.length) h += '<p class="omrwarn">' + P.warn.map(esc).join(' · ') + '</p>';
       h += '</div>';
@@ -3846,7 +3870,7 @@ function exportStudents(){
   download('طلاب_' + today() + '.csv', csv(rows), 'text/csv;charset=utf-8');
 }
 function exportRecords(){
-  var rows = [['التاريخ', 'الطالب', 'النوع', 'الصفحات', 'السورة', 'تقدير الحفظ', 'أخطاء الحفظ', 'تقدير التجويد', 'أخطاء التجويد', 'المسمّع', 'ملاحظة']];
+  var rows = [['التاريخ', 'الطالب', 'النوع', 'الصفحات', 'السورة', 'تقدير الحفظ أو المراجعة', 'أخطاء الحفظ أو المراجعة', 'تقدير التجويد', 'أخطاء التجويد', 'المسمّع', 'ملاحظة']];
   allRecords().sort(recSort).forEach(function(r){ var s = D.students[r.studentId]; rows.push([r.date, s ? s.name : '', PART[r.part], r.from === r.to ? r.from : r.from + '-' + r.to, rangeLabel(r.from, r.to), HL_LONG[r.hg], r.he, TL[r.tg], r.te, r.teacherName, r.note || '']); });
   download('سجل_التسميع_' + today() + '.csv', csv(rows), 'text/csv;charset=utf-8');
 }
