@@ -452,6 +452,11 @@ body:has(#modal:not([hidden])) #instpill{display:none}
 .scanbar .btn{display:inline-flex;align-items:center;gap:6px}
 .scanbar svg{width:16px;height:16px}
 .scanview.sheet{overflow-x:auto}
+.updlist{display:grid;gap:8px;max-height:60vh;overflow:auto;padding:2px}
+.updrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.updrow.warn{border-color:#E2C46E}.updrow.bad{display:flex;justify-content:space-between;gap:8px;align-items:center;opacity:.85}
+.updch{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:.9rem}
+.updch li span{display:inline-block;min-width:96px;color:var(--muted);font-size:.82rem}
 .pblist{display:grid;gap:8px;max-height:58vh;overflow:auto;padding:2px}
 .pbrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
 .pbrow .pair{margin-top:8px}.pbrow .pair select{min-width:0}.pbrow .pair select:first-child{flex:2}.pbrow .pair select:last-child{flex:3}
@@ -1415,8 +1420,8 @@ function admTeachers(){
 function admImport(){
   return '<div class="card"><h2 class="stitle">استيراد قائمة الطلاب والمعلمين</h2>' +
     '<p class="muted small">اكتب كل طالب على حدة بهذا الشكل (الفاصل علامة | ):<br><code>اسم الطالب | اسم المعلم | جوال المعلم | جوال وليّ الأمر (اختياري)</code><br>يُنشأ المعلم تلقائيًا إن لم يكن موجودًا، ويُعطى رقمًا سريًا عشوائيًا يظهر لك بعد الاستيراد لإرساله إليه.</p>' +
-    '<form data-form="import" novalidate><textarea class="in" name="txt" rows="10" placeholder="شهم بن سليمان بن سالم السباعي | إبراهيم البوصافي | 93691197"></textarea>' +
-    '<p class="err" id="formErr"></p><div class="row"><button class="btn primary" type="submit">استيراد</button></div></form></div>';
+    '<form data-form="import" novalidate><textarea class="in" name="txt" rows="10" placeholder="عبدالله بن محمد (مثال) | اسم المعلم | 9XXXXXXX"></textarea>' +
+    '<p class="err" id="formErr"></p><div class="row"><button class="btn primary" type="submit">استيراد</button></div></form></div>' + admUpdList();
 }
 function admSheets(){
   var path = CFG().path, j = ui.sheetJ || path[0], sh = getSheet(j, path);
@@ -1589,7 +1594,7 @@ function openTeacherForm(phone){
     fld('الصلاحية', '<select class="in" name="role"><option value="teacher"' + (!t || t.role === 'teacher' ? ' selected' : '') + '>معلم</option><option value="admin"' + (t && t.role === 'admin' ? ' selected' : '') + '>مشرف (صلاحيات إدارية)</option></select>');
   openModal(t ? 'تعديل بيانات المعلم' : 'إضافة معلم',
     '<form data-form="teacher" data-id="' + esc(phone || '') + '" novalidate>' +
-    fld('الاسم', '<input class="in" name="name" value="' + esc(t ? t.name : '') + '" data-autofocus placeholder="مثال: أ. محمود النيري">') +
+    fld('الاسم', '<input class="in" name="name" value="' + esc(t ? t.name : '') + '" data-autofocus placeholder="مثال: أ. محمد بن علي">') +
     (t ? '<p class="muted small">رقم الجوال (اسم الدخول): <b dir="ltr">' + esc(phone) + '</b></p>' : fld('رقم الجوال (يُستخدم للدخول)', '<input class="in" name="phone" type="tel" inputmode="numeric">')) +
     roleSel +
     fld(t ? 'رقم سري جديد (اختياري)' : 'الرقم السري', '<div class="pair"><input class="in" name="pin" inputmode="numeric" placeholder="' + (t ? 'اتركه فارغًا للإبقاء' : '') + '"><button type="button" class="btn sm" data-act="gen-pin" data-n="6" style="flex:0 0 auto">توليد</button></div>') +
@@ -3147,6 +3152,171 @@ Object.assign(EXT, {
   'pwa-install': function(){ doInstall(); },
   'pwa-later': function(){ try { localStorage.setItem('hifz-inst-off', String(Date.now() + 14 * 864e5)); } catch (e) {} installPill(); }
 });
+
+/* ===================== تحديث بيانات الطلاب الحاليين من قائمة =====================
+   كل سطر: اسم الطالب | اسم المعلم | جوال وليّ الأمر | الصفحة التي وصل إليها
+   الخانة الفارغة تبقى فارغة. يطابق الطالب بالاسم (مع التسامح في الهمزات والتاء المربوطة والحرف الواحد)،
+   ثم يعرض معاينة كاملة قبل أي حفظ. */
+function nameKey(t){
+  return String(t || '').replace(/[ً-ٰٟـ]/g, '').replace(/^\s*(?:الأستاذ|الاستاذ|أ\.|ا\.|أ\s)\s*/, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, '');
+}
+function editDist(a, b){
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  var d = []; for (var i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (var j = 1; j <= b.length; j++) d[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function findStudentByName(nm, taken){
+  var k = nameKey(nm), list = vals(D.students).filter(function(s){ return !taken[s.id]; }), exact = list.filter(function(s){ return nameKey(s.name) === k; });
+  if (exact.length === 1) return { s: exact[0], fuzzy: false };
+  if (exact.length > 1) return { many: true };
+  var best = null, second = 9;
+  list.forEach(function(s){ var d = editDist(nameKey(s.name), k); if (!best || d < best.d) { if (best) second = best.d; best = { s: s, d: d }; } else if (d < second) second = d; });
+  return best && best.d <= 2 && second > best.d ? { s: best.s, fuzzy: true } : null;
+}
+function findTeacherByName(nm){
+  var k = nameKey(nm); if (!k) return null;
+  var all = Object.keys(D.staff || {}).map(function(ph){ return Object.assign({}, D.staff[ph], { phone: ph }); }).filter(function(t){ return t.active !== false; });
+  var hits = all.filter(function(t){ return nameKey(t.name) === k; });
+  if (hits.length === 1) return hits[0];
+  var near = all.filter(function(t){ return editDist(nameKey(t.name), k) <= 1; });
+  return near.length === 1 ? near[0] : null;
+}
+function juzOfPage(p){ for (var j = 1; j <= 30; j++) if (p >= JUZ_R[j][0] && p <= JUZ_R[j][1]) return j; return 0; }
+// موضع الطالب من رقم الصفحة. after: الصفحة المكتوبة آخر ما حفظه، فيبدأ بالتي بعدها
+function posFromPage(s, page, after){
+  var path = sPath(s), j = juzOfPage(page);
+  if (!j) return { err: 'رقم الصفحة غير صحيح' };
+  if (path.indexOf(j) < 0) return { err: juzName(j) + ' ليس في مسار الطالب' };
+  var rows = getSheet(j, path).rows, i = -1;
+  rows.forEach(function(r, k){ if (i < 0 && r[0] && page >= r[0] && page <= r[1]) i = k; });
+  if (i < 0) return { err: 'الصفحة ' + page + ' غير موجودة في كشف ' + juzName(j) };
+  if (after && page === rows[i][1]) i++;
+  if (i >= rows.length) {
+    var nx = path[path.indexOf(j) + 1];
+    if (!nx) return { juz: j, row: rows.length - 1, done: true };
+    j = nx; i = 0; rows = getSheet(j, path).rows;
+  }
+  return { juz: j, row: i, done: false };
+}
+function posTaskText(s, P){
+  if (P.done) return 'أتمّ المسار';
+  var r = getSheet(P.juz, sPath(s)).rows[P.row];
+  return juzName(P.juz) + ' (' + (P.row + 1) + ') — ' + (r[0] ? 'يبدأ بحفظ ' + pagesTxt(r[0], r[1]) : 'مراجعة ' + pagesTxt(r[2], r[3]));
+}
+function parseUpdLines(txt){
+  var out = [];
+  String(txt || '').split(/\n/).forEach(function(l, i){
+    var raw = l.trim(); if (!raw || raw[0] === '#') return;
+    var p = raw.split(/\s*[|\t]\s*/);
+    var nm = (p[0] || '').replace(/^\s*[\d٠-٩]+\s*[.\-)]\s*/, '').trim();
+    if (!nm) return;
+    var pg = digits(p[3] || '').trim();
+    out.push({ ln: i + 1, name: nm, teacher: (p[1] || '').trim(), phone: normPhone(p[2] || ''), page: /^x$/i.test(pg) || pg === '×' ? 'x' : (pg ? +pg.replace(/\D/g, '') : 0) });
+  });
+  return out;
+}
+var UPD = null;
+function submitUpdList(f){
+  var lines = parseUpdLines(f.elements.txt.value);
+  if (!lines.length) { $('#updErr').textContent = 'الصق القائمة أو اختر ملفها أولًا'; return; }
+  var after = f.elements.pageMode.value === 'after', clear = f.elements.clearEmpty.checked, pins = f.elements.mkPins.checked, taken = {};
+  var used = {}; vals(D.students).forEach(function(s){ if (s.parentPhone) used[s.parentPhone] = 1; });
+  var rows = lines.map(function(L){
+    var m = findStudentByName(L.name, taken), R = { L: L, warn: [], err: '' };
+    if (!m || m.many) { R.err = m && m.many ? 'أكثر من طالب بهذا الاسم' : 'لم يُعثر على الطالب في الموقع'; return R; }
+    var s = m.s; taken[s.id] = 1; R.s = s; R.upd = {};
+    if (s.name !== L.name) { R.upd.name = L.name; if (m.fuzzy) R.warn.push('مطابقة تقريبية للاسم'); }
+    if (L.teacher) {
+      var t = findTeacherByName(L.teacher);
+      if (!t) R.warn.push('المعلم «' + L.teacher + '» غير موجود في الموقع، فبقي المعلم الحالي. أضفه من «المعلمون» ثم أعد التحديث');
+      else if (t.phone !== s.teacherPhone) { R.upd.teacherPhone = t.phone; R.upd.teacherName = t.name; }
+    } else if (clear && s.teacherPhone) { R.upd.teacherPhone = ''; R.upd.teacherName = ''; }
+    if (L.phone && L.phone.length < 7) R.warn.push('رقم وليّ الأمر غير صحيح، فلم يتغيّر');
+    else if (L.phone && L.phone !== (s.parentPhone || '')) R.upd.parentPhone = L.phone;
+    else if (!L.phone && clear && s.parentPhone) R.upd.parentPhone = '';
+    if (R.upd.parentPhone && pins && !used[R.upd.parentPhone]) R.pin = true;
+    if (L.page && L.page !== 'x') {
+      var P = posFromPage(s, L.page, after);
+      if (P.err) R.warn.push(P.err + '، فلم يتغيّر الموضع');
+      else { R.pos = P; R.posOn = !hasRecs(s.id); if (!R.posOn) R.warn.push('سُجّل له تسميع في الموقع، فلن يتغيّر موضعه إلا إن فعّلت ذلك'); }
+    }
+    return R;
+  });
+  UPD = { rows: rows, after: after };
+  openModal('معاينة تحديث بيانات الطلاب', updPreviewHtml(), true);
+}
+function updPreviewHtml(){
+  var n = 0, h = '<p class="muted small" style="margin-top:0">راجع التغييرات قبل الحفظ. لا يُحفظ شيء حتى تضغط «تطبيق التحديث».</p><div class="updlist">';
+  UPD.rows.forEach(function(R, i){
+    if (R.err) { h += '<div class="updrow bad"><b>' + esc(R.L.name) + '</b><span class="chip red">' + esc(R.err) + '</span></div>'; return; }
+    var s = R.s, u = R.upd, ch = [];
+    if (u.name != null) ch.push('<li><span>الاسم</span>' + esc(s.name) + ' ← <b>' + esc(u.name) + '</b></li>');
+    if (u.teacherPhone != null) ch.push('<li><span>المعلم</span>' + esc(s.teacherName || 'بلا معلم') + ' ← <b>' + esc(u.teacherName || 'بلا معلم') + '</b></li>');
+    if (u.parentPhone != null) ch.push('<li><span>جوال وليّ الأمر</span><bdi dir="ltr">' + esc(s.parentPhone || '—') + '</bdi> ← <b><bdi dir="ltr">' + esc(u.parentPhone || '—') + '</bdi></b>' + (R.pin ? ' <small class="muted">(يُصدر له رمز دخول)</small>' : '') + '</li>');
+    if (R.pos) ch.push('<li><span>الموضع</span><label class="sw small" style="display:inline-flex"><input type="checkbox" data-xchange="updPos" data-i="' + i + '"' + (R.posOn ? ' checked' : '') + '> صفحة ' + R.L.page + ' ← <b>' + esc(posTaskText(s, R.pos)) + '</b></label></li>');
+    var any = ch.length && (ch.length > 1 || !R.pos || R.posOn);
+    if (any) n++;
+    h += '<div class="updrow' + (R.warn.length ? ' warn' : '') + '"><div class="between"><b>' + esc(u.name || s.name) + '</b>' + (any ? '<span class="chip">يتحدّث</span>' : '<span class="chip grey">' + (R.L.page === 'x' ? 'بلا موضع (×)' : 'لا تغيير') + '</span>') + '</div>' +
+      (ch.length ? '<ul class="updch">' + ch.join('') + '</ul>' : '') + (R.warn.length ? '<p class="omrwarn">' + R.warn.map(esc).join(' · ') + '</p>' : '') + '</div>';
+  });
+  var bad = UPD.rows.filter(function(R){ return R.err; }).length;
+  h += '</div><p class="err" id="formErr"></p><div class="mfoot"><button class="btn primary" data-act="upd-apply" style="flex:1"' + (n ? '' : ' disabled') + '>تطبيق التحديث (' + n + (n === 1 ? ' طالب' : ' طلاب') + ')</button><button class="btn" data-act="close-modal">إلغاء</button></div>' +
+    (bad ? '<p class="hint">' + bad + ' من الأسطر لم تُطابق أي طالب، وستُتجاهل.</p>' : '');
+  return h;
+}
+XCH.updPos = function(t){ var R = UPD && UPD.rows[+t.dataset.i]; if (R) { R.posOn = t.checked; setModalBody(updPreviewHtml()); } };
+function newPin(){ var a = new Uint32Array(1); (window.crypto || window.msCrypto).getRandomValues(a); return String(100000 + a[0] % 900000); }
+EXT['upd-apply'] = function(b){
+  if (!UPD) return;
+  var ops = [], pins = {}, cnt = 0;
+  UPD.rows.forEach(function(R){
+    if (R.err) return;
+    var s = R.s, u = Object.assign({}, R.upd);
+    if (R.pos && R.posOn) { u.pos = { juz: R.pos.juz, row: R.pos.row, nd: false, rd: false, done: !!R.pos.done }; if (!hasRecs(s.id)) u.base = baseFor(s, R.pos.juz, R.pos.row); }
+    if (!Object.keys(u).length) return;
+    cnt++;
+    ops.push({ op: 'update', c: 'students', id: s.id, data: u });
+    if (u.parentPhone != null) {
+      allRecords().filter(function(r){ return r.studentId === s.id; }).forEach(function(r){ ops.push({ op: 'update', c: 'records', id: r.id, data: { parentPhone: u.parentPhone } }); });
+      allHome().filter(function(r){ return r.studentId === s.id; }).forEach(function(r){ ops.push({ op: 'update', c: 'home', id: r.id, data: { parentPhone: u.parentPhone } }); });
+      if (R.pin && u.parentPhone) (pins[u.parentPhone] = pins[u.parentPhone] || { pin: newPin(), kids: [] }).kids.push(u.name || s.name);
+    }
+  });
+  Object.keys(pins).forEach(function(pp){ ops.push({ op: 'set', c: 'parent_pins', id: pp, data: { pin: pins[pp].pin, set: DB.ts() } }); });
+  if (!ops.length) { closeModal(); toast('لا تغييرات'); return; }
+  b.disabled = true; b.textContent = 'جارٍ الحفظ…';
+  DB.batch(ops, { sum: 'تحديث بيانات ' + cnt + ' طالبًا من قائمة' }).then(function(){
+    var rows = Object.keys(pins).map(function(pp){
+      var x = pins[pp], msg = 'السلام عليكم ورحمة الله،\nيمكنكم متابعة تقدّم ' + (x.kids.length > 1 ? 'أبنائكم ' : 'ابنكم ') + x.kids.join(' و') + ' في ' + CFG().name + ' عبر الرابط:\n' + CFG().siteUrl + '\nاختر «متابعة تقدّم ابني» وأدخل:\nرقم الجوال: ' + pp + '\nرمز الدخول: ' + x.pin;
+      return '<tr><td>' + x.kids.map(esc).join('<br>') + '</td><td><bdi dir="ltr">' + pp + '</bdi></td><td><b>' + x.pin + '</b></td><td><a class="btn wa xs" target="_blank" rel="noopener" href="' + esc(waLink(pp, msg)) + '">واتساب</a></td></tr>';
+    }).join('');
+    if (window.Snd) Snd.play('ok');
+    openModal('تم تحديث بيانات الطلاب', '<p>حُدّثت بيانات <b>' + cnt + '</b> ' + (cnt === 1 ? 'طالب' : 'طلاب') + '.</p>' +
+      (rows ? '<p class="chip red">احفظ رموز دخول أولياء الأمور الآن، فلا يمكن عرضها مرة أخرى (يمكن تعيين رمز جديد لاحقًا من صفحة الطالب). أرسل لكل وليّ أمر رمزه برسالة خاصة، لا في المجموعة.</p><div class="scroll-x"><table class="tbl"><thead><tr><th>الطالب</th><th>جوال وليّ الأمر</th><th>رمز الدخول</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
+      '<div class="mfoot"><button class="btn primary" data-act="close-modal">تم</button></div>', true);
+    UPD = null;
+  }, function(e){ b.disabled = false; b.textContent = 'تطبيق التحديث'; fail(e); });
+};
+XCH.updFile = function(t){
+  var f = t.files && t.files[0]; if (!f) return;
+  var rd = new FileReader(); rd.onload = function(){ var ta = t.form && t.form.elements.txt; if (ta) ta.value = String(rd.result || ''); }; rd.readAsText(f, 'utf-8');
+};
+XFORMS.updList = submitUpdList;
+function admUpdList(){
+  return '<div class="card"><h2 class="stitle">تحديث بيانات الطلاب الحاليين من قائمة</h2>' +
+    '<p class="muted small">يحدّث الطلاب الموجودين ولا يضيف طلابًا جددًا. كل سطر بهذا الشكل:<br><code>اسم الطالب | اسم المعلم | جوال وليّ الأمر | الصفحة التي وصل إليها</code><br>اترك الخانة فارغة إن لم تتوفر معلومتها، واكتب <code>x</code> مكان الصفحة لمن لا يُحدَّد موضعه الآن. ترى معاينة كاملة قبل الحفظ.</p>' +
+    '<form data-form="updList" novalidate><label class="btn sm scanpick" style="margin-bottom:8px">اختيار ملف القائمة (.txt)<input type="file" accept=".txt,text/plain" data-xchange="updFile" hidden></label>' +
+    '<textarea class="in" name="txt" rows="8" placeholder="عبدالله بن محمد (مثال) | اسم المعلم | 9XXXXXXX | 560"></textarea>' +
+    '<div class="field" style="margin-top:10px"><label>رقم الصفحة المكتوب يعني:</label>' +
+    '<label class="sw small"><input type="radio" name="pageMode" value="after" checked> آخر صفحة أتمّ حفظها، فيبدأ بالتي بعدها</label>' +
+    '<label class="sw small"><input type="radio" name="pageMode" value="at"> الصفحة التي سيبدأ منها تسميعه القادم</label></div>' +
+    '<label class="sw small"><input type="checkbox" name="clearEmpty" checked> إفراغ المعلم وجوال وليّ الأمر لمن تُركت خانتاهما فارغتين</label>' +
+    '<label class="sw small" style="margin-top:6px"><input type="checkbox" name="mkPins" checked> إصدار رموز دخول لأولياء الأمور الجدد</label>' +
+    '<p class="err" id="updErr"></p><div class="row"><button class="btn primary" type="submit">معاينة التحديث</button></div></form></div>';
+}
 
 /* ===================== تحديد مواضع الطلاب دفعة واحدة ===================== */
 function pbRowOpts(s, juz, row){
