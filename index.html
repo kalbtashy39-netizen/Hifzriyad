@@ -2,8 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="متابعة حفظ القرآن الكريم ومراجعته للمعلمين وأولياء الأمور">
 <meta name="theme-color" content="#0B3D2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +15,6 @@
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>برنامج حفظ القرآن الكريم</title>
-<meta name="claude:search" content="نظام عربي لمتابعة حفظ القرآن الكريم في برنامج تحفيظ: يسجّل المعلمون التسميع من كشوف الحفظ والمراجعة بتقدير الحفظ والتجويد، ويتابع أولياء الأمور تقدّم أبنائهم ويؤكدون المراجعة المنزلية. تصميم أخضر وذهبي بزخارف هندسية إسلامية، مع لوحة إدارة وطباعة الكشف.">
 <link rel="preload" href="lib/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="lib/fonts/tajawal-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="lib/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -568,6 +569,54 @@ button,.btn,a,label.sw,.stepopt,.featrow{touch-action:manipulation}
   .btn:active,.tab:active,.gb:active,.x:active,.hon:active,.stepper button:active{transform:none}
   .recdot,.nb-dot.sync{animation:none}
 }
+
+/* ===== تحسينات المظهر وسهولة الاستعمال (معاينة) ===== */
+.tab{display:inline-flex;align-items:center;gap:6px}
+.tab .ti{width:18px;height:18px;flex:none}
+.tab .ts{display:none}
+@media (max-width:640px){
+  /* شريط تنقل سفلي كتطبيقات الجوال: كل الأقسام ظاهرة دون تمرير */
+  body.bnav .tabs-wrap{position:fixed;top:auto;bottom:0;right:0;left:0;z-index:40;background:rgba(251,248,240,.97);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -6px 20px rgba(11,61,46,.08)}
+  body.bnav .tabs{padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0;justify-content:space-around;overflow:visible}
+  body.bnav .tab{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:7px 2px 6px;border-radius:12px;font-size:.74rem;min-height:52px;justify-content:center;color:var(--mut)}
+  body.bnav .tab .ti{width:23px;height:23px}
+  body.bnav .tab .tl{display:none}
+  body.bnav .tab .ts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  body.bnav .tab[aria-current=page]{background:transparent;color:var(--g7)}
+  body.bnav .tab[aria-current=page] .ti{background:rgba(20,90,67,.12);border-radius:999px;padding:3px 14px;width:52px;box-sizing:border-box;height:29px}
+  body.bnav main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.bnav #netbar{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:8px}
+  body.bnav #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  /* ترويسة أخف بعد الدخول: تترك مساحة أكبر للمحتوى */
+  body.bnav .band-in,body.pview .band-in{padding:10px 14px 9px}
+  body.bnav .brand h1,body.pview .brand h1{font-size:1.3rem}
+  body.bnav .emb,body.pview .emb{width:40px;height:40px}
+  body.bnav .brand p,body.pview .brand p{font-size:.82rem}
+  body.bnav .dates,body.pview .dates{font-size:.78rem}
+}
+.ic{width:1.05em;height:1.05em;flex:none;vertical-align:-.16em;display:inline-block}
+.chip .ic,.btn .ic,.note .ic,.small .ic{margin-inline-end:4px}
+.ic.gold{color:#A8740F}
+td.mk .ic{width:1.15em;height:1.15em}
+/* أهداف لمس مريحة على الجوال (لا تتغيّر على الحاسوب) */
+@media (pointer:coarse){
+  .btn.xs{min-height:40px;padding:6px 12px}
+  .btn.sm{min-height:42px}
+  .gb{min-height:44px;padding:8px 12px}
+  .stepper button{width:44px;height:44px}
+  .x{width:42px;height:42px}
+  .linkbtn{min-height:40px;display:inline-flex;align-items:center}
+}
+/* زر الحفظ يبقى ظاهرًا في النماذج الطويلة على الجوال */
+@media (max-width:719px){
+  .mbody > .mfoot,.mbody > form > .mfoot{position:sticky;bottom:-22px;z-index:3;background:var(--paper);margin:14px -18px 0;padding:10px 18px calc(32px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 18px rgba(246,240,226,.9)}
+  .mbody > .mfoot:last-child,.mbody > form > .mfoot:last-child{margin-bottom:-22px}
+  /* مقبض اللوح: اسحبه للأسفل للإغلاق */
+  .mhead{padding-top:20px;touch-action:none}
+  .mhead::before{content:'';position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#CFC6AE}
+  .mbox.drag{animation:none!important;transition:none!important}
+  .mbox.snap{transition:transform 320ms var(--ease-drawer)}
+}
 </style>
 </head>
 <body>
@@ -805,7 +854,7 @@ function baseTask(s){
 }
 function posText(s){
   var p = sPos(s);
-  if (p.done) return 'أتمّ المسار كاملًا 🌟';
+  if (p.done) return 'أتمّ المسار كاملًا';
   var sh = getSheet(p.juz, sPath(s));
   return 'كشف ' + juzName(p.juz) + ' (' + (Math.min(p.row, sh.rows.length - 1) + 1) + ' من ' + sh.rows.length + ')';
 }
@@ -1050,6 +1099,8 @@ function render(){
   if (!S) html = viewAuth();
   else if (S.kind === 'parent') html = renderHeader() + renderAcct() + '<main class="wrap">' + viewParent() + '</main>';
   else html = renderHeader() + renderAcct() + renderTabs() + '<main class="wrap">' + viewStaff() + '</main>';
+  document.body.classList.toggle('bnav', !!(S && S.kind === 'staff'));
+  document.body.classList.toggle('pview', !!(S && S.kind === 'parent'));
   $('#app').innerHTML = (cloudMode ? '' : '<div class="demo-banner">وضع تجريبي — البيانات محفوظة على هذا الجهاز فقط ولا تُشارك مع أحد. لتشغيل النسخة الفعلية اتبع «دليل التشغيل».</div>') + html;
   var vk = !S ? 'auth:' + ui.mode : [ui.view, ui.sid, ui.stab, ui.adm, ui.scope].join('|');
   if (vk !== lastVK) { var mn = document.querySelector('#app main.wrap, #app .login-body'); if (mn && lastVK) mn.classList.add('venter'); lastVK = vk; }
@@ -1067,12 +1118,37 @@ function renderAcct(){
     (S.kind === 'staff' ? '<button class="btn xs" data-act="change-pin">تغيير الرقم السري</button>' : '') +
     sndBtn() + '<button class="btn xs" data-act="logout">خروج</button></div></div>';
 }
+/* أيقونات خطية موحّدة بدل الرموز التعبيرية؛ تأخذ لون النص الذي بجانبها */
+var ICP = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 15l2 2 4-4"/>',
+  pen: '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 8l3 3"/>',
+  pin: '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
+  medal: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>',
+  warn: '<path d="M10.3 4.4L2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.4a2 2 0 0 0-3.4 0z"/><path d="M12 10v4"/><path d="M12 17.3v.01"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
+};
+function IC(n, cls){ return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICP[n] + '</svg>'; }
+var TAB_ICO = (function(){
+  var p = {
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+    students: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.4.1 4 1.6 4.5 4.4"/>',
+    log: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/>',
+    slots: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    admin: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'
+  }, o = {};
+  Object.keys(p).forEach(function(k){ o[k] = '<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p[k] + '</svg>'; });
+  return o;
+})();
 function renderTabs(){
   var cur = ui.view === 'student' ? 'students' : ui.view;
-  var t = [['home', 'الرئيسية'], ['students', 'الطلاب'], ['log', 'سجل التسميع']];
-  if (feat('booking')) t.push(['slots', 'المواعيد']);
-  if (isAdmin()) t.push(['admin', 'الإدارة']);
-  return '<div class="tabs-wrap"><nav class="tabs">' + t.map(function(x){ return '<button class="tab" data-act="nav" data-v="' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + x[1] + '</button>'; }).join('') + '</nav></div>';
+  var t = [['home', 'الرئيسية', 'الرئيسية'], ['students', 'الطلاب', 'الطلاب'], ['log', 'سجل التسميع', 'السجل']];
+  if (feat('booking')) t.push(['slots', 'المواعيد', 'المواعيد']);
+  if (isAdmin()) t.push(['admin', 'الإدارة', 'الإدارة']);
+  return '<div class="tabs-wrap"><nav class="tabs" aria-label="التنقل الرئيسي">' + t.map(function(x){ return '<button class="tab" data-act="nav" data-v="' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + (TAB_ICO[x[0]] || '') + '<span class="tl">' + x[1] + '</span><span class="ts">' + x[2] + '</span></button>'; }).join('') + '</nav></div>';
 }
 
 /* ---------- الدخول ---------- */
@@ -1155,7 +1231,7 @@ function studentCard(s){
     '<div class="pos">' + esc(posText(s)) + '</div>' +
     '<div class="bar"><i style="width:' + t.pct.toFixed(1) + '%"></i></div><div class="meta">' + t.mem + ' صفحة · ' + t.pct.toFixed(1) + '% من المصحف</div>' +
     '<div class="next">' + nextTaskHtml(s, true) + '</div>' +
-    '<div class="meta"><span class="chip ' + (late ? 'red' : '') + '">آخر تسميع: ' + agoText(s.lastDate ? daysAgo(s.lastDate) : null) + '</span>' + (hm ? '<span class="chip teal">✓ راجع في البيت</span>' : '') + cardChips(s) + '</div>' +
+    '<div class="meta"><span class="chip ' + (late ? 'red' : '') + '">آخر تسميع: ' + agoText(s.lastDate ? daysAgo(s.lastDate) : null) + '</span>' + (hm ? '<span class="chip teal">' + IC('home') + 'راجع في البيت</span>' : '') + cardChips(s) + '</div>' +
     '<div class="row"><button class="btn primary sm" data-act="rec" data-id="' + esc(s.id) + '" style="flex:1">تسميع</button><button class="btn sm" data-act="open-student" data-id="' + esc(s.id) + '">الملف</button></div></div>';
 }
 function honorBoard(){
@@ -1163,7 +1239,7 @@ function honorBoard(){
   allRecords().forEach(function(r){ if (r.date.slice(0, 7) === mk && r.part === 'n' && r.hg >= 1) tally[r.studentId] = (tally[r.studentId] || 0) + r.to - r.from + 1; });
   var top = Object.keys(tally).filter(function(id){ return D.students[id] && !D.students[id].archived; }).sort(function(a, b){ return tally[b] - tally[a]; }).slice(0, 5);
   return '<section class="section"><h2 class="stitle">لوحة الشرف — هذا الشهر</h2><div class="card">' + (top.length ? '<ol style="margin:0;padding-right:20px">' + top.map(function(id, i){
-    return '<li style="padding:4px 0"><b>' + esc(D.students[id].name) + '</b> — ' + tally[id] + ' صفحة حفظ جديد' + (i === 0 ? ' 🌟' : '') + '</li>';
+    return '<li style="padding:4px 0"><b>' + esc(D.students[id].name) + '</b> — ' + tally[id] + ' صفحة حفظ جديد' + (i === 0 ? ' ' + IC('star', 'gold') : '') + '</li>';
   }).join('') + '</ol>' : '<p class="empty">لم يُسجَّل حفظ جديد هذا الشهر بعد.</p>') + '</div></section>';
 }
 function teacherActivity(){
@@ -1184,13 +1260,13 @@ function viewStudents(){
   list.sort(byName);
   var tOpts = '<option value="">كل المعلمين</option>' + staffList().map(function(t){ return '<option value="' + esc(t.id) + '"' + (ui.tf === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
   return '<div class="between" style="margin-bottom:12px"><h2 class="stitle" style="margin:0">الطلاب</h2><button class="btn primary sm" data-act="add-student">+ إضافة طالب</button></div>' +
-    '<div class="card"><div class="row" style="margin-bottom:10px"><input class="in" id="q" placeholder="ابحث باسم الطالب" value="' + esc(ui.q) + '" style="flex:2;min-width:180px" data-input="q">' +
-    '<select class="in" style="flex:1;min-width:160px" data-change="tf">' + tOpts + '</select>' +
+    '<div class="card"><div class="row" style="margin-bottom:10px"><input class="in" type="search" aria-label="بحث باسم الطالب" id="q" placeholder="ابحث باسم الطالب" value="' + esc(ui.q) + '" style="flex:2;min-width:180px" data-input="q">' +
+    '<select class="in" aria-label="تصفية الطلاب حسب المعلم" style="flex:1;min-width:160px" data-change="tf">' + tOpts + '</select>' +
     '<label class="sw small"><input type="checkbox" data-change="arch"' + (ui.arch ? ' checked' : '') + '> المؤرشفون</label></div>' +
     (list.length ? '<div class="scroll-x"><table class="tbl"><thead><tr><th>الطالب</th><th>المعلم</th><th>الموضع الحالي</th><th>المحفوظ</th><th>آخر تسميع</th><th></th></tr></thead><tbody>' + list.map(function(s){
       var t = sStats(s);
       return '<tr><td><button class="linkbtn" data-act="open-student" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button></td><td class="small">' + esc(s.teacherName || teacherName(s.teacherPhone)) + '</td><td class="small">' + esc(posText(s)) + '</td><td>' + t.mem + ' ص</td><td>' + (isLate(s) ? '<span class="chip red">' : '<span class="chip">') + agoText(s.lastDate ? daysAgo(s.lastDate) : null) + '</span></td><td>' + (s.archived ? '' : '<button class="btn primary xs" data-act="rec" data-id="' + esc(s.id) + '">تسميع</button>') + '</td></tr>';
-    }).join('') + '</tbody></table></div>' : '<p class="empty">لا توجد نتائج.</p>') + '</div>';
+    }).join('') + '</tbody></table></div>' : '<p class="empty">لا توجد نتائج مطابقة. جرّب جزءًا من الاسم، أو امسح البحث لعرض الجميع.</p>') + '</div>';
 }
 
 function juzMap(s){
@@ -1212,7 +1288,7 @@ function recItem(r, showStudent){
     '<div class="l1"><span class="gtag g' + r.hg + '">' + hName(r.part) + ': ' + HL_LONG[r.hg] + (r.he ? ' (' + r.he + ' خطأ)' : '') + '</span><span class="gtag g' + r.tg + '">التجويد: ' + TL[r.tg] + (r.te ? ' (' + r.te + ')' : '') + '</span>' +
     (r.teacherName ? '<span class="reciter">المسمّع: <b>' + esc(r.teacherName) + '</b></span>' : '') +
     (S.kind === 'staff' && (isAdmin() || r.teacherPhone === S.phone) ? '<button class="btn xs danger" data-act="del-rec" data-id="' + esc(r.id) + '">حذف</button>' : '') + '</div>' +
-    marksView(r) + (r.note ? '<div class="note">📝 ' + esc(r.note) + '</div>' : '') +
+    marksView(r) + (r.note ? '<div class="note">' + IC('pen') + esc(r.note) + '</div>' : '') +
     (r.scan ? '<button class="btn xs scanbtn" data-act="scan-view" data-id="' + esc(r.scan) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>' + (r.scanSrc === 'sheet' ? 'الاستمارة الورقية' : 'صورة الكشف') + '</button>' : '') + '</div>';
 }
 function recsByDay(rs, showStudent){
@@ -1378,10 +1454,10 @@ function viewStudent(){
     subTabs(ui.stab || 'ov') +
     (ui.stab === 'rep' ? reportsTab(s, t.recs) : ui.stab === 'svc' ? servicesTab(s) :
     '<div class="grid2 section"><div class="card"><h2 class="stitle">المطلوب في التسميع القادم</h2><p class="muted small" style="margin-top:-6px">' + esc(posText(s)) + '</p>' + tasksHtml(s) +
-    (homeFor(s) ? '<p class="chip teal">✓ أكّد وليّ الأمر المراجعة المنزلية لهذا المقرر</p>' : '') + '</div>' +
+    (homeFor(s) ? '<p class="chip teal">' + IC('home') + 'أكّد وليّ الأمر المراجعة المنزلية لهذا المقرر</p>' : '') + '</div>' +
     '<div class="card"><h2 class="stitle">خريطة الأجزاء</h2>' + juzMap(s) + '</div></div>' +
     contCards(s, t.recs) + (feat('remedial') ? remedialCard(s, t.recs) : '') + (feat('goals') ? goalCard(s, t.recs) : '') +
-    (hm.length ? '<section class="section"><h2 class="stitle">المراجعة المنزلية (تأكيدات وليّ الأمر)</h2><div class="card"><ul class="list">' + hm.map(function(h){ return '<li>✓ ' + esc(fmtDate(h.date)) + ' — ' + esc(h.what || '') + (h.note ? ' <span class="muted small">«' + esc(h.note) + '»</span>' : '') + '</li>'; }).join('') + '</ul></div></section>' : '') +
+    (hm.length ? '<section class="section"><h2 class="stitle">المراجعة المنزلية (تأكيدات وليّ الأمر)</h2><div class="card"><ul class="list">' + hm.map(function(h){ return '<li>' + IC('check') + ' ' + esc(fmtDate(h.date)) + ' — ' + esc(h.what || '') + (h.note ? ' <span class="muted small">«' + esc(h.note) + '»</span>' : '') + '</li>'; }).join('') + '</ul></div></section>' : '') +
     '<section class="section"><h2 class="stitle">سجل التسميع</h2><div>' + (t.recs.length ? recsByDay(ui.allRecs ? t.recs : t.recs.slice(0, 20), false) + (t.recs.length > 20 ? '<button class="btn" style="width:100%" data-act="all-recs">' + (ui.allRecs ? 'عرض آخر التسميعات فقط' : 'عرض السجل كاملًا (' + t.recs.length + ')') + '</button>' : '') : '<p class="empty card">لا يوجد تسميع مسجّل بعد.</p>') + '</div></section>');
 }
 function viewLog(){
@@ -1389,7 +1465,7 @@ function viewLog(){
   if (ui.logT) rs = rs.filter(function(r){ return r.teacherPhone === ui.logT; });
   rs = rs.filter(function(r){ var s = D.students[r.studentId]; return s; }).sort(recSort).slice(0, 300);
   var tOpts = '<option value="">كل المعلمين</option>' + staffList().map(function(t){ return '<option value="' + esc(t.id) + '"' + (ui.logT === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
-  return '<div class="between" style="margin-bottom:12px"><h2 class="stitle" style="margin:0">سجل التسميع (آخر 75 يومًا)</h2><select class="in" style="max-width:240px" data-change="logT">' + tOpts + '</select></div>' +
+  return '<div class="between" style="margin-bottom:12px"><h2 class="stitle" style="margin:0">سجل التسميع (آخر 75 يومًا)</h2><select class="in" aria-label="تصفية السجل حسب المعلم" style="max-width:240px" data-change="logT">' + tOpts + '</select></div>' +
     '<div>' + (rs.length ? recsByDay(rs, true) : '<p class="empty card">لا يوجد تسميع في هذه الفترة.</p>') + '</div>';
 }
 
@@ -1428,7 +1504,7 @@ function admSheets(){
   var opts = path.map(function(k, i){ return '<option value="' + k + '"' + (k === j ? ' selected' : '') + '>' + (i + 1) + '. ' + juzName(k) + ' — ' + SRC_TXT[getSheet(k, path).src] + '</option>'; }).join('');
   return '<div class="card"><h2 class="stitle">مسار الحفظ</h2><form data-form="path" novalidate><p class="muted small">ترتيب الأجزاء التي يحفظها الطالب، مفصولة بفواصل. يتقدّم الطالب من كشف إلى الذي يليه تلقائيًا. (يمكن تحديد مسار خاص لطالب معيّن من بياناته).</p>' +
     '<div class="pair"><input class="in" name="path" dir="ltr" value="' + esc(path.join(', ')) + '"><button class="btn primary" type="submit" style="flex:0 0 auto">حفظ المسار</button></div><p class="err" id="pathErr"></p></form></div>' +
-    '<div class="card section"><div class="between"><h2 class="stitle" style="margin:0">الكشوف</h2><select class="in" style="max-width:360px" data-change="sheetJ">' + opts + '</select></div>' +
+    '<div class="card section"><div class="between"><h2 class="stitle" style="margin:0">الكشوف</h2><select class="in" aria-label="اختيار الكشف" style="max-width:360px" data-change="sheetJ">' + opts + '</select></div>' +
     '<p class="muted small" style="margin:8px 0">مصدر هذا الكشف: <b>' + SRC_TXT[sh.src] + '</b>. ' + (sh.src === 'gen' ? 'لم يصلنا الكشف الورقي لهذا الجزء، فوُلّد بنفس منطق كشوفكم (مراجعة دائرية + مقرر ربط كل 5 صفحات). يمكنك تعديله ليطابق الورق.' : '') + '</p>' +
     '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="edit-sheet" data-j="' + j + '">تعديل الكشف</button>' + (sh.src === 'custom' ? '<button class="btn sm danger" data-act="reset-sheet" data-j="' + j + '">استعادة الأصل</button>' : '') + '<button class="btn sm" data-act="print-blank" data-j="' + j + '">طباعة كشف فارغ</button></div>' +
     '<div class="scroll-x"><table class="tbl"><thead><tr><th>#</th><th>الحفظ الجديد</th><th>المراجعة</th></tr></thead><tbody>' + sh.rows.map(function(r, i){
@@ -1452,7 +1528,7 @@ function admSettings(){
 }
 function admData(){
   return '<div class="grid2"><div class="card"><h2 class="stitle">تصدير إلى Excel</h2><p class="muted small">ملفات CSV تفتح مباشرة في Excel بالعربية.</p><div class="row"><button class="btn" data-act="csv-students">قائمة الطلاب وتقدّمهم</button><button class="btn" data-act="csv-records">سجل التسميع (آخر 75 يومًا)</button></div></div>' +
-    (feat('monthly') ? '<div class="card"><h2 class="stitle">التقارير الشهرية لكل الطلاب</h2><p class="muted small">طباعة تقرير شهري لكل طالب دفعة واحدة (صفحة لكل طالب).</p><div class="row"><select class="in" id="allRepM" style="max-width:200px">' + [monthKey(), prevMonthKey()].map(function(m){ return '<option value="' + m + '">' + esc(monthLabel(m, true)) + '</option>'; }).join('') + '</select><button class="btn" data-act="mrep-all">طباعة الكل</button></div></div>' : '') +
+    (feat('monthly') ? '<div class="card"><h2 class="stitle">التقارير الشهرية لكل الطلاب</h2><p class="muted small">طباعة تقرير شهري لكل طالب دفعة واحدة (صفحة لكل طالب).</p><div class="row"><select class="in" aria-label="شهر التقرير" id="allRepM" style="max-width:200px">' + [monthKey(), prevMonthKey()].map(function(m){ return '<option value="' + m + '">' + esc(monthLabel(m, true)) + '</option>'; }).join('') + '</select><button class="btn" data-act="mrep-all">طباعة الكل</button></div></div>' : '') +
     '<div class="card"><h2 class="stitle">نسخة احتياطية</h2><p class="muted small">تنزيل <b>كل</b> البيانات (الطلاب، المعلمون، كل سجل التسميع منذ البداية، الكشوف، المواعيد، الاختبارات) في ملف واحد. نزّل نسخة كل شهر واحفظها في مكانين مختلفين. الأرقام السرية لا تُصدَّر لأسباب أمنية، والتسجيلات الصوتية لا تدخل في النسخة لكبر حجمها.</p><button class="btn" data-act="backup">تنزيل نسخة احتياطية كاملة</button>' +
     (isOwner() ? '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 style="margin:0 0 6px;font-size:1rem">استرجاع نسخة احتياطية</h3><p class="muted small">لإعادة البيانات من ملف نسخة سابقة بعد خطأ أو عبث. تُعرض عليك محتويات الملف قبل أي تغيير.</p><input type="file" id="restFile" accept=".json,application/json" hidden data-xchange="restFile"><button class="btn gold" data-act="restore-pick">اختيار ملف النسخة…</button>' : '') +
     (cloudMode ? '' : '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><p class="muted small">الوضع التجريبي: يمكنك إعادة البيانات التجريبية لحالتها الأولى.</p><button class="btn danger" data-act="demo-reset">إعادة ضبط البيانات التجريبية</button>') + '</div></div>';
@@ -1485,7 +1561,7 @@ function viewParent(){
     (ui.stab === 'rep' ? reportsTab(s, t.recs) : ui.stab === 'svc' ? servicesTab(s) :
     '<div class="stats section">' + stat(t.mem, 'صفحة محفوظة من 604') + stat(t.juz, 'جزء مكتمل') + stat(t.pagesM, 'صفحة جديدة هذا الشهر') + stat(agoText(s.lastDate ? daysAgo(s.lastDate) : null), 'آخر تسميع') + '</div>' +
     '<div class="grid2 section"><div class="card"><h2 class="stitle">المطلوب للتسميع القادم</h2><p class="muted small" style="margin-top:-6px">ساعدوا ابنكم على تحضيره ومراجعته في البيت.</p>' + tasksHtml(s) +
-    (hasTask ? (hm ? '<p class="chip teal" style="margin-top:6px">✓ أكّدتم المراجعة المنزلية (' + esc(shortDate(hm.date)) + ')</p>' : '<button class="btn primary" style="width:100%;margin-top:6px" data-act="home-confirm" data-id="' + esc(s.id) + '">✓ راجعه ابني معي في البيت</button>') : '') + '</div>' +
+    (hasTask ? (hm ? '<p class="chip teal" style="margin-top:6px">' + IC('home') + 'أكّدتم المراجعة المنزلية (' + esc(shortDate(hm.date)) + ')</p>' : '<button class="btn primary" style="width:100%;margin-top:6px" data-act="home-confirm" data-id="' + esc(s.id) + '">' + IC('home') + 'راجعه ابني معي في البيت</button>') : '') + '</div>' +
     '<div class="card"><h2 class="stitle">خريطة الأجزاء</h2>' + juzMap(s) + '<button class="btn sm" style="margin-top:12px" data-act="sheet" data-id="' + esc(s.id) + '">عرض الكشف وطباعته</button></div></div>' +
     contCards(s, t.recs) + (feat('remedial') ? remedialCard(s, t.recs) : '') + (feat('goals') ? goalCard(s, t.recs) : '') +
     '<section class="section"><h2 class="stitle">آخر التسميعات</h2><div>' + (t.recs.length ? recsByDay(t.recs.slice(0, 30), false) : '<p class="empty card">لا يوجد تسميع مسجّل بعد.</p>') + '</div></section>');
@@ -1514,13 +1590,20 @@ function ghostModal(m){
 }
 function closeModal(){ var m = $('#modal'); ghostModal(m); m.hidden = true; m.innerHTML = ''; document.body.style.overflow = ''; ui.rec = null; if (modalOnClose) { var f = modalOnClose; modalOnClose = null; f(); } }
 var toastT = null;
-function toast(msg, kind){ var t = $('#toast'); t.textContent = msg; t.classList.toggle('err', kind === 'err'); t.classList.add('show'); if (kind && window.Snd) Snd.play(kind); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function toast(msg, kind){ var t = $('#toast'); t.textContent = msg; t.classList.toggle('err', kind === 'err'); t.classList.add('show'); if (kind && window.Snd) Snd.play(kind); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, kind === 'err' ? 5000 : 2600); }
 function confirmBox(msg, okLabel, fn, danger){
   openModal('تأكيد', '<p>' + msg + '</p><div class="mfoot"><button class="btn ' + (danger ? 'danger' : 'primary') + '" data-act="confirm-ok">' + esc(okLabel) + '</button><button class="btn" data-act="close-modal">إلغاء</button></div>');
   confirmFn = fn;
 }
 var confirmFn = null;
-function fail(e){ console.error(e); toast('تعذّر الحفظ. تحقّق من الاتصال والصلاحيات.', 'err'); }
+function fail(e){
+  console.error(e);
+  var c = e && e.code || '';
+  var msg = /permission/.test(c) ? 'لم يُحفظ: حسابك لا يسمح بهذا الإجراء. إن كنت ترى أنه خطأ فراجع مدير النظام.'
+    : (/unavailable|network|deadline/.test(c) || navigator.onLine === false) ? 'لم يُحفظ لانقطاع الاتصال. تأكد من الإنترنت ثم أعد المحاولة.'
+    : 'لم يُحفظ بسبب خطأ غير متوقع. أعد المحاولة، وإن تكرر فأبلغ مدير النظام.';
+  toast(msg, 'err');
+}
 
 /* ---------- نموذج الطالب ---------- */
 function teacherOpts(sel){ return staffList().filter(function(t){ return t.active; }).map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); }
@@ -1644,7 +1727,7 @@ function recHtml(){
   var R = ui.rec, s = D.students[R.sid];
   if (!s) return '';
   if (sPos(s).done && !Object.keys(R.parts).length) return '<p class="empty">أتمّ الطالب المسار كاملًا. يمكنك تعديل موضعه من ملفه لبدء مسار مراجعة.</p>';
-  var h = '<div class="between" style="margin-bottom:10px"><span class="chip gold">' + esc(posText(s)) + '</span><input class="in" type="date" style="max-width:170px;min-height:38px" value="' + esc(R.date) + '" max="' + today() + '" data-rec-date></div>';
+  var h = '<div class="between" style="margin-bottom:10px"><span class="chip gold">' + esc(posText(s)) + '</span><input class="in" aria-label="تاريخ التسميع" type="date" style="max-width:170px;min-height:38px" value="' + esc(R.date) + '" max="' + today() + '" data-rec-date></div>';
   if (R.await) h += '<p class="chip gold" style="margin:0 0 10px">بانتظار اختبار ' + esc(juzName(R.await)) + ' — الحفظ الجديد متوقف حتى يُسجَّل الاختبار ناجحًا.</p>';
   h += contRecBanner(R);
   if (R.parts.c) h += partHtml('c', PART[R.parts.c.code], rangeEditor('c', R.parts.c), R.parts.c, false);
@@ -1655,7 +1738,7 @@ function recHtml(){
   Object.keys(R.parts).filter(function(k){ return k[0] === 'p'; }).forEach(function(k){ h += partHtml(k, 'مراجعة متأخرة', '<span class="prange">' + esc(rangeFull(R.parts[k].from, R.parts[k].to)) + '</span>', R.parts[k], true); });
   if (!Object.keys(R.parts).length) h += '<p class="empty">لا يوجد مقرر مطلوب.</p>';
   h += recScanHtml(R);
-  h += '<div class="field" style="margin-top:6px"><label>ملاحظة (يراها وليّ الأمر)</label><input class="in" data-rec-note maxlength="200" value="' + esc(R.note) + '" placeholder="اختياري"></div>';
+  h += '<div class="field" style="margin-top:6px"><label>ملاحظة (يراها وليّ الأمر)</label><input class="in" aria-label="ملاحظة يراها وليّ الأمر" data-rec-note maxlength="200" value="' + esc(R.note) + '" placeholder="اختياري"></div>';
   h += '<p class="err" id="formErr"></p><div class="mfoot"><button class="btn primary" data-act="rec-save" style="flex:1">حفظ التسميع</button><button class="btn" data-act="close-modal">إلغاء</button></div>';
   h += '<p class="hint">تقييم «يعيد» في الحفظ الجديد يُبقي الطالب على الصفحة نفسها. وتقييم «يعيد» في المراجعة يُضيفها إلى «المراجعات المتأخرة» حتى يجتازها، دون أن يوقف تقدّمه في الحفظ.</p>';
   return h;
@@ -1748,7 +1831,7 @@ function saveRec(){
     var msg = 'السلام عليكم ورحمة الله،\nتسميع ' + s.name + ' في ' + CFG().name + ' (' + fmtDate(R.date) + '):\n' + summary.join('\n') + (me.name ? '\nالمسمّع: ' + me.name : '') + (R.note.trim() ? '\nملاحظة المعلم: ' + R.note.trim() : '') + (nx.length ? '\n\nالمطلوب للتسميع القادم:\n' + nx.join('\n') : '') + '\n\nبارك الله فيكم.';
     var moved = np.juz !== p.juz && !np.done, cel = moved || (np.done && !p.done) || contMsg.length > 0;
     if (window.Snd) Snd.play(cel ? 'cel' : 'ok');
-    setModalBody('<div class="done-box' + (cel ? ' cel' : '') + '"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>تم حفظ التسميع</h3>' + (moved ? '<p class="chip gold">🎉 انتقل إلى كشف ' + esc(juzName(np.juz)) + '</p>' : np.done && !p.done ? '<p class="chip gold">🌟 أتمّ المسار كاملًا</p>' : '') + contMsg.map(function(m){ return '<p class="chip gold" style="margin:4px">' + esc(m) + '</p>'; }).join('') +
+    setModalBody('<div class="done-box' + (cel ? ' cel' : '') + '"><div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>تم حفظ التسميع</h3>' + (moved ? '<p class="chip gold">' + IC('flag') + 'انتقل إلى كشف ' + esc(juzName(np.juz)) + '</p>' : np.done && !p.done ? '<p class="chip gold">' + IC('medal') + 'أتمّ المسار كاملًا</p>' : '') + contMsg.map(function(m){ return '<p class="chip gold" style="margin:4px">' + (/^بلغ محطة/.test(m) ? IC('medal') : /^اكتملت/.test(m) ? IC('check') : '') + esc(m) + '</p>'; }).join('') +
       '<div class="next" style="text-align:right;margin:10px 0"><b>المطلوب القادم:</b><br>' + (nx.length ? nx.map(esc).join('<br>') : '—') + '</div>' +
       '<div class="mfoot" style="justify-content:center">' + (s.parentPhone ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(s.parentPhone, msg)) + '">إرسال الملخص لوليّ الأمر</a>' : '') +
       '<button class="btn primary" data-act="rec-again" data-id="' + esc(s.id) + '">تسميع المقرر التالي</button><button class="btn" data-act="close-modal">إغلاق</button></div></div>');
@@ -1761,8 +1844,8 @@ function sheetHtml(s, j){
   function latest(i, part){ return recs.filter(function(r){ return r.row === i && r.part === part; })[0]; }
   function cells(r){
     var out = '';
-    [3, 2, 1, 0].forEach(function(v){ out += '<td class="mk' + (v === 0 ? ' f' : '') + '">' + (r && r.hg === v ? '✓' : '') + '</td>'; });
-    [3, 2, 1, 0].forEach(function(v){ out += '<td class="mk' + (v === 0 ? ' f' : '') + '">' + (r && r.tg === v ? '✓' : '') + '</td>'; });
+    [3, 2, 1, 0].forEach(function(v){ out += '<td class="mk' + (v === 0 ? ' f' : '') + '">' + (r && r.hg === v ? IC('check') : '') + '</td>'; });
+    [3, 2, 1, 0].forEach(function(v){ out += '<td class="mk' + (v === 0 ? ' f' : '') + '">' + (r && r.tg === v ? IC('check') : '') + '</td>'; });
     return out;
   }
   var body = sh.rows.map(function(row, i){
@@ -1780,7 +1863,7 @@ function openSheet(id){
   if (!ui.sheetFor || ui.sheetFor !== id) { ui.sheetFor = id; ui.sheetView = p.done ? path[path.length - 1] : p.juz; }
   var idx = p.done ? path.length - 1 : path.indexOf(p.juz);
   var opts = path.slice(0, idx + 1).map(function(j){ return '<option value="' + j + '"' + (j === ui.sheetView ? ' selected' : '') + '>' + juzName(j) + '</option>'; }).join('');
-  openModal('كشف ' + s.name, '<div class="row" style="margin-bottom:10px"><select class="in" style="max-width:240px" data-change="sheetView">' + opts + '</select><button class="btn primary sm" data-act="print-sheet" data-id="' + esc(id) + '">طباعة / حفظ PDF</button></div>' + sheetHtml(s, ui.sheetView), true);
+  openModal('كشف ' + s.name, '<div class="row" style="margin-bottom:10px"><select class="in" aria-label="عرض الكشف" style="max-width:240px" data-change="sheetView">' + opts + '</select><button class="btn primary sm" data-act="print-sheet" data-id="' + esc(id) + '">طباعة / حفظ PDF</button></div>' + sheetHtml(s, ui.sheetView), true);
 }
 function printHtml(html){ $('#printArea').innerHTML = html; setTimeout(function(){ window.print(); }, 60); }
 
@@ -1920,7 +2003,7 @@ function marksEditor(k, P){
   var pages = []; for (var p = P.from; p <= P.to && pages.length < 10; p++) pages.push(p);
   if (P.mp == null || pages.indexOf(P.mp) < 0) P.mp = pages[0];
   var n = Object.keys(P.marks || {}).length;
-  if (!P.mk) return '<button type="button" class="btn xs mkbtn" data-rec="mkopen" data-k="' + k + '">📍 مواضع الأخطاء' + (n ? ' (' + n + ')' : '') + '</button>';
+  if (!P.mk) return '<button type="button" class="btn xs mkbtn" data-rec="mkopen" data-k="' + k + '">' + IC('pin') + 'مواضع الأخطاء' + (n ? ' (' + n + ')' : '') + '</button>';
   var tabs = pages.length > 1 ? '<div class="mktabs">' + pages.map(function(p){ var c = Object.keys(P.marks).filter(function(x){ return +x.split(':')[0] === p; }).length; return '<button type="button" class="btn xs' + (p === P.mp ? ' on' : '') + '" data-rec="mkpage" data-k="' + k + '" data-p="' + p + '">ص ' + p + (c ? ' •' + c : '') + '</button>'; }).join('') + '</div>' : '';
   var lines = ''; for (var l = 1; l <= 15; l++) { var on = P.marks[P.mp + ':' + l]; lines += '<button type="button" class="mline' + (on ? ' on' : '') + '" data-rec="mark" data-k="' + k + '" data-l="' + l + '" aria-label="الموضع ' + l + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span>' + l + '</span></button>'; }
   return '<div class="mkbox"><div class="between"><b class="small">اضغط على موضع الخطأ في صفحة ' + P.mp + '</b><button type="button" class="btn xs" data-rec="mkopen" data-k="' + k + '">إخفاء</button></div>' + tabs + '<div class="mpage">' + lines + '</div></div>';
@@ -2001,7 +2084,7 @@ function goalInfo(s, rs){
 function goalCard(s, rs){
   var gi = goalInfo(s, rs), staff = S.kind === 'staff';
   if (!gi) return staff ? '<section class="section">' + secHead('هدف الختم', '<button class="btn xs primary" data-act="goal-edit" data-id="' + esc(s.id) + '">+ تحديد هدف</button>') + '<div class="card muted small">لم يُحدَّد هدف لهذا الطالب بعد.</div></section>' : '';
-  var ST = { done: ['up', '✓ حقّق الهدف'], on: ['up', '▲ يسير حسب الخطة'], behind: ['down', '▼ متأخر عن الخطة'], late: ['down', '▼ انتهى الموعد قبل تحقيق الهدف'] }[gi.st];
+  var ST = { done: ['up', IC('check') + ' حقّق الهدف'], on: ['up', '▲ يسير حسب الخطة'], behind: ['down', '▼ متأخر عن الخطة'], late: ['down', '▼ انتهى الموعد قبل تحقيق الهدف'] }[gi.st];
   return '<section class="section">' + secHead('هدف الختم', staff ? '<button class="btn xs" data-act="goal-edit" data-id="' + esc(s.id) + '">تعديل</button><button class="btn xs danger" data-act="goal-del" data-id="' + esc(s.id) + '">حذف</button>' : '') +
     '<div class="card"><div class="between"><b>حفظ حتى نهاية ' + esc(juzName(gi.juz)) + ' قبل ' + esc(fmtDate(gi.date)) + '</b><span class="trend ' + ST[0] + '">' + ST[1] + '</span></div>' +
     '<div class="bar" style="margin:10px 0 4px"><i style="width:' + Math.min(100, gi.mem / gi.target * 100).toFixed(1) + '%"></i></div><p class="muted small" style="margin:0 0 10px">' + gi.mem + ' من ' + gi.target + ' صفحة</p>' +
@@ -2025,15 +2108,15 @@ function bookingItem(b, canCancel, showStudent){
 function bookingCard(s){
   var mine = bookingsOf(s.id), staff = S.kind === 'staff';
   return '<section class="section">' + secHead('مواعيد التسميع', '<button class="btn xs primary" data-act="book-open" data-id="' + esc(s.id) + '">+ حجز موعد</button>') + '<div class="card">' +
-    (mine.length ? '<ul class="list">' + mine.map(function(b){ return bookingItem(b, true, false); }).join('') + '</ul>' : '<p class="muted small" style="margin:0">لا توجد مواعيد محجوزة.</p>') + '</div></section>';
+    (mine.length ? '<ul class="list">' + mine.map(function(b){ return bookingItem(b, true, false); }).join('') + '</ul>' : '<p class="muted small" style="margin:0">لا توجد مواعيد محجوزة. احجز موعد التسميع القادم من زر «حجز موعد».</p>') + '</div></section>';
 }
 function openBooking(sid){
   var s = D.students[sid], all = slotsList();
   var own = all.filter(function(x){ return x.teacherPhone === s.teacherPhone; }), other = all.filter(function(x){ return x.teacherPhone !== s.teacherPhone; });
   function block(list){
-    if (!list.length) return '<p class="muted small">لا توجد أوقات متاحة.</p>';
+    if (!list.length) return '<p class="muted small">لا توجد أوقات متاحة حاليًا. ستظهر هنا حين يضيف المعلم أوقات التسميع.</p>';
     return list.map(function(sl){ var occ = upcomingOcc(sl, 14); return '<div class="slotb"><b>' + esc(sl.teacherName) + ' — ' + esc(DAYS[sl.day]) + ' <bdi dir="ltr">' + esc(sl.time) + '</bdi></b>' + (sl.note ? '<span class="muted small"> · ' + esc(sl.note) + '</span>' : '') + '<div class="row" style="margin-top:6px">' +
-      occ.map(function(d){ var taken = bookingsOf(sid).some(function(b){ return b.slotId === sl.id && b.date === d; }); return '<button class="btn xs' + (taken ? ' on' : '') + '"' + (taken ? ' disabled' : '') + ' data-act="book-do" data-id="' + esc(sid) + '" data-slot="' + esc(sl.id) + '" data-d="' + d + '">' + esc(shortDate(d)) + (taken ? ' ✓' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
+      occ.map(function(d){ var taken = bookingsOf(sid).some(function(b){ return b.slotId === sl.id && b.date === d; }); return '<button class="btn xs' + (taken ? ' on' : '') + '"' + (taken ? ' disabled' : '') + ' data-act="book-do" data-id="' + esc(sid) + '" data-slot="' + esc(sl.id) + '" data-d="' + d + '">' + esc(shortDate(d)) + (taken ? ' ' + IC('check') : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
   }
   openModal('حجز موعد تسميع — ' + s.name, '<p class="muted small" style="margin-top:0">اختر يومًا من الأسبوعين القادمين.</p><h4 style="margin:8px 0">أوقات معلم الطالب</h4>' + block(own) +
     (other.length ? '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">معلمون آخرون (' + other.length + ')</summary>' + block(other) + '</details>' : '') + '<p class="err" id="formErr"></p>');
@@ -2129,7 +2212,7 @@ function examsSection(s){
   if (!ex.length && !staff && !aw) return '';
   return '<section class="section">' + secHead('اختبارات الأجزاء', staff ? '<button class="btn xs primary" data-act="exam-edit" data-sid="' + esc(s.id) + '">+ تسجيل اختبار</button>' : '') + '<div class="card">' +
     (aw ? '<p class="chip gold" style="margin:0 0 8px">بانتظار اختبار ' + esc(juzName(aw)) + ' قبل بدء الحفظ الجديد</p>' : '') +
-    (ex.length ? '<ul class="list">' + ex.map(function(e){ return '<li class="between"><div><b>' + esc(juzName(e.juz)) + '</b> <span class="chip ' + (e.result === 'pass' ? '' : 'red') + '">' + (e.result === 'pass' ? 'ناجح' : 'يعيد الاختبار') + '</span><div class="small" style="margin-top:3px"><span class="gtag g' + e.hg + '">الحفظ: ' + HL_LONG[e.hg] + '</span> <span class="gtag g' + e.tg + '">التجويد: ' + TL[e.tg] + '</span> <span class="muted">' + esc(fmtDate(e.date)) + ' · المختبِر: ' + esc(e.examinerName || '') + '</span></div>' + (e.note ? '<div class="small">📝 ' + esc(e.note) + '</div>' : '') + '</div>' +
+    (ex.length ? '<ul class="list">' + ex.map(function(e){ return '<li class="between"><div><b>' + esc(juzName(e.juz)) + '</b> <span class="chip ' + (e.result === 'pass' ? '' : 'red') + '">' + (e.result === 'pass' ? 'ناجح' : 'يعيد الاختبار') + '</span><div class="small" style="margin-top:3px"><span class="gtag g' + e.hg + '">الحفظ: ' + HL_LONG[e.hg] + '</span> <span class="gtag g' + e.tg + '">التجويد: ' + TL[e.tg] + '</span> <span class="muted">' + esc(fmtDate(e.date)) + ' · المختبِر: ' + esc(e.examinerName || '') + '</span></div>' + (e.note ? '<div class="small">' + IC('pen') + esc(e.note) + '</div>' : '') + '</div>' +
       (staff ? '<div class="row"><button class="btn xs" data-act="exam-edit" data-sid="' + esc(s.id) + '" data-id="' + esc(e.id) + '">تعديل</button><button class="btn xs danger" data-act="exam-del" data-id="' + esc(e.id) + '">حذف</button></div>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted small" style="margin:0">لم تُسجَّل اختبارات بعد.</p>') + '</div></section>';
 }
 function openExamForm(sid, id){
@@ -2187,11 +2270,11 @@ var REC = { mr: null, chunks: [], t0: 0, timer: null, blob: null, mime: '', url:
 function audiosOf(sid){ return vals(D.audios).filter(function(a){ return a.studentId === sid; }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); }); }
 function audioCard(s){
   var list = audiosOf(s.id), parent = S.kind === 'parent';
-  return '<section class="section">' + secHead('التسجيلات الصوتية', parent ? '<button class="btn xs primary" data-act="aud-new" data-id="' + esc(s.id) + '">🎙 تسجيل تلاوة جديدة</button>' : '') + '<div class="card">' +
+  return '<section class="section">' + secHead('التسجيلات الصوتية', parent ? '<button class="btn xs primary" data-act="aud-new" data-id="' + esc(s.id) + '">' + IC('mic') + 'تسجيل تلاوة جديدة</button>' : '') + '<div class="card">' +
     (list.length ? '<ul class="list">' + list.map(function(a){ return '<li><div class="between"><div><b>' + esc(a.what || 'تلاوة') + '</b> <span class="muted small">' + esc(fmtDate((a.date || today()))) + ' · <bdi dir="ltr">' + Math.floor((a.dur || 0) / 60) + ':' + pad(Math.round(a.dur || 0) % 60) + '</bdi> · ' + esc(a.byName || '') + '</span></div><div class="row"><button class="btn xs" data-act="aud-play" data-id="' + esc(a.id) + '">▶ استماع</button>' +
       (!parent ? '<button class="btn xs primary" data-act="aud-review" data-id="' + esc(a.id) + '">' + (a.review ? 'تعديل التقييم' : 'تقييم') + '</button>' : '') + '<button class="btn xs danger" data-act="aud-del" data-id="' + esc(a.id) + '">حذف</button></div></div>' +
       '<div id="ap-' + esc(a.id) + '"></div>' + (a.review ? '<div class="small" style="margin-top:4px"><span class="gtag g' + a.review.hg + '">الحفظ: ' + HL_LONG[a.review.hg] + '</span> <span class="gtag g' + a.review.tg + '">التجويد: ' + TL[a.review.tg] + '</span> <span class="muted">' + esc(a.review.byName || '') + '</span>' + (a.review.note ? ' — ' + esc(a.review.note) : '') + '</div>' : '<span class="chip grey" style="margin-top:4px">لم يُقيَّم بعد</span>') + '</li>'; }).join('') + '</ul>'
-      : '<p class="muted small" style="margin:0">' + (parent ? 'سجّلوا تلاوة ابنكم من البيت ليستمع لها المعلم ويقيّمها، وهذا مفيد خاصة في الإجازات.' : 'لا توجد تسجيلات.') + '</p>') + '</div></section>';
+      : '<p class="muted small" style="margin:0">' + (parent ? 'سجّلوا تلاوة ابنكم من البيت ليستمع لها المعلم ويقيّمها، وهذا مفيد خاصة في الإجازات.' : 'لا توجد تسجيلات صوتية لهذا الطالب بعد.') + '</p>') + '</div></section>';
 }
 function openAudioNew(sid){
   var s = D.students[sid], t = nextTask(s), def = t.n ? 'حفظ ' + pagesTxt(t.n[0], t.n[1]) : t.r ? 'مراجعة ' + pagesTxt(t.r[0], t.r[1]) : '';
@@ -2203,7 +2286,7 @@ function audioBoxHtml(sid, what){
   return '<div class="field"><label>ماذا يقرأ الطالب؟</label><input class="in" id="audWhat" maxlength="80" value="' + esc(what || '') + '"></div>' +
     '<div class="recbox">' + (REC.mr ? '<div class="recdot"></div><b id="recT">0:00</b><button class="btn danger" data-act="aud-stop">■ إيقاف التسجيل</button>' :
       (REC.blob ? '<audio controls src="' + esc(REC.url) + '" style="width:100%"></audio><div class="row" style="margin-top:8px"><button class="btn primary" data-act="aud-send" data-id="' + esc(sid) + '">إرسال للمعلم</button><button class="btn" data-act="aud-redo" data-id="' + esc(sid) + '">إعادة التسجيل</button></div>' :
-        (canRec ? '<button class="btn primary" data-act="aud-start" data-id="' + esc(sid) + '">🎙 ابدأ التسجيل</button>' : '') + '<label class="btn">📁 أو اختر ملفًا صوتيًا<input type="file" accept="audio/*" data-xchange="audFile" data-id="' + esc(sid) + '" hidden></label>')) + '</div>' +
+        (canRec ? '<button class="btn primary" data-act="aud-start" data-id="' + esc(sid) + '">' + IC('mic') + 'ابدأ التسجيل</button>' : '') + '<label class="btn">' + IC('folder') + 'أو اختر ملفًا صوتيًا<input type="file" accept="audio/*" data-xchange="audFile" data-id="' + esc(sid) + '" hidden></label>')) + '</div>' +
     '<p class="hint">الحد الأقصى ' + FX().audioMax + ' دقائق. يُحتفظ بآخر ' + FX().audioKeep + ' تسجيلات لكل طالب.</p><p class="err" id="formErr"></p>';
 }
 function audErr(m){ var e = $('#formErr'); if (e) e.textContent = m; }
@@ -2352,7 +2435,7 @@ function cardChips(s){
   var h = '', ab = activeAbsence(s), aw = awaitingExam(s), au = feat('audio') ? audiosOf(s.id).filter(function(a){ return !a.review; }).length : 0;
   if (ab) h += '<span class="chip gold">معذور حتى ' + esc(shortDate(ab.to)) + '</span>';
   if (aw) h += '<span class="chip gold">بانتظار اختبار ' + esc(juzName(aw)) + '</span>';
-  if (au) h += '<span class="chip teal">🎙 ' + au + ' تسجيل جديد</span>';
+  if (au) h += '<span class="chip teal">' + IC('mic') + au + ' تسجيل جديد</span>';
   return h + contChips(s);
 }
 var XCH = {
@@ -2436,7 +2519,7 @@ DB.batch = function(ops, meta){
 };
 function auditLog(sum, items, act){
   if (!S) return Promise.resolve();
-  var o = auditOp([], { sum: sum, act: act }); o.data.items = items || []; o.data.n = 0;
+  var o = auditOp([], { sum: sum, act: act }); o.data.items = (items || []).slice(0, 25); o.data.n = 0;
   return rawBatch([o]).catch(function(e){ console.warn('audit', e); });
 }
 
@@ -2696,7 +2779,7 @@ function nextTaskHtml(s, compact){
 }
 function tasksHtml(s){
   var t = nextTask(s), h = '';
-  if (sPos(s).done && !t.plan && !t.pend.length) return '<p class="empty">أتمّ الطالب المسار كاملًا، بارك الله فيه 🌟</p>';
+  if (sPos(s).done && !t.plan && !t.pend.length) return '<p class="empty">أتمّ الطالب المسار كاملًا، بارك الله فيه ' + IC('star', 'gold') + '</p>';
   if (t.plan) { var pt = PLAN_T[t.ct || t.plan.type], pi = planInfo(t.plan); h += t.c ? '<div class="task ' + pt.cls + '"><div class="ic">' + pt.ic + '</div><div><b>' + PART[pt.part] + ' <span class="muted small">(المقطع ' + (pi.nx + 1) + ' من ' + pi.n + ')</span></b>' + esc(rangeFull(t.c[0], t.c[1])) + '</div></div>' : ''; }
   if (t.n) h += '<div class="task new"><div class="ic">ح</div><div><b>حفظ جديد</b>' + esc(rangeFull(t.n[0], t.n[1])) + '</div></div>';
   if (t.nOpt) h += '<div class="task new opt"><div class="ic">ح</div><div><b>حفظ جديد <span class="muted small">— اختياري في ' + esc(t.light.name) + '</span></b>' + esc(rangeFull(t.nOpt[0], t.nOpt[1])) + '</div></div>';
@@ -2731,12 +2814,12 @@ function recHook(s, R, upd, p, np){
     if (q.done.length >= q.chunks.length) {
       upd.plan = null; upd.planLog = logPlan(s, q, 'done');
       if (q.type === 'cons' && q.ms) upd.consDone = (s.consDone || []).concat([q.ms]);
-      msg.push('✓ اكتملت ' + PLAN_T[q.type].t + '، ويُستأنف الحفظ الجديد');
+      msg.push('اكتملت ' + PLAN_T[q.type].t + '، ويُستأنف الحفظ الجديد');
     } else upd.plan = q;
   }
   if (feat('milestones')) {
     var a = doneOfPos(s, p), b = doneOfPos(s, np), ms = null;
-    MS.forEach(function(m){ if (a < m[0] && b >= m[0]) { ms = ms || JSON.parse(JSON.stringify(s.ms || {})); ms[m[0]] = Object.assign({}, ms[m[0]] || {}, { date: R.date }); msg.push('🎉 بلغ محطة ' + m[1]); } });
+    MS.forEach(function(m){ if (a < m[0] && b >= m[0]) { ms = ms || JSON.parse(JSON.stringify(s.ms || {})); ms[m[0]] = Object.assign({}, ms[m[0]] || {}, { date: R.date }); msg.push('بلغ محطة ' + m[1]); } });
     if (ms) upd.ms = ms;
   }
   return msg;
@@ -2874,7 +2957,7 @@ function roadHtml(s){
   var pos = Math.min(30, d + frac), nx = MS.filter(function(m){ return m[0] > d; })[0];
   var st = MS.map(function(m){
     var ok = d >= m[0], isNx = nx && nx[0] === m[0];
-    return '<div class="st' + (ok ? ' ok' : '') + (isNx ? ' nx' : '') + '" style="right:' + (m[0] / 30 * 100).toFixed(2) + '%"><span class="dot">' + (ok ? '✓' : m[0]) + '</span><b><span class="lg">' + m[1] + '</span><span class="sm">' + (m[0] === 25 ? '٥ أسداس' : m[1]) + '</span></b><small>' + cnt(m[0], 'أجزاء', 'جزءًا') + '</small></div>';
+    return '<div class="st' + (ok ? ' ok' : '') + (isNx ? ' nx' : '') + '" style="right:' + (m[0] / 30 * 100).toFixed(2) + '%"><span class="dot">' + (ok ? IC('check') : m[0]) + '</span><b><span class="lg">' + m[1] + '</span><span class="sm">' + (m[0] === 25 ? '٥ أسداس' : m[1]) + '</span></b><small>' + cnt(m[0], 'أجزاء', 'جزءًا') + '</small></div>';
   }).join('');
   var rem = nx ? nx[0] - d : 0, remT = rem === 1 ? 'جزء واحد' : rem === 2 ? 'جزأين' : cnt(rem, 'أجزاء', 'جزءًا');
   var doneT = d === 0 ? 'في بداية الطريق' : 'أتمّ ' + (d === 1 ? 'جزءًا واحدًا' : d === 2 ? 'جزأين' : cnt(d, 'أجزاء', 'جزءًا'));
@@ -2953,7 +3036,7 @@ function contChips(s){
   if (p) h += '<span class="chip ' + (p.type === 'ret' ? 'violet' : 'cyan') + '">' + PLAN_T[p.type].t + '</span>';
   else if (consDue(s)) h += '<span class="chip gold">مستحق للتثبيت</span>';
   if (L && L.src === 's') h += '<span class="chip gold">خطة مخففة</span>';
-  if (r && r.lvl && !r.followed) h += '<span class="chip ' + LVL[r.lvl][1] + '">⚠ ' + LVL[r.lvl][0] + '</span>';
+  if (r && r.lvl && !r.followed) h += '<span class="chip ' + LVL[r.lvl][1] + '">' + IC('warn') + LVL[r.lvl][0] + '</span>';
   return h;
 }
 
@@ -3011,7 +3094,7 @@ function admCont(){
   var hp = [], hd = [];
   all.forEach(function(s){ msReached(s, recsOf(s.id)).forEach(function(x){ if (x.hon) hd.push({ s: s, x: x }); else if (!x.prior) hp.push({ s: s, x: x }); }); });
   hp.sort(function(a, b){ return (a.x.date || '').localeCompare(b.x.date || ''); }); hd.sort(function(a, b){ return b.x.hon.localeCompare(a.x.hon); });
-  var tr = function(y, done){ return '<tr><td><button class="linkbtn" data-act="open-student" data-id="' + esc(y.s.id) + '">' + esc(y.s.name) + '</button></td><td><span class="chip gold">' + msOf(y.x.m)[1] + '</span></td><td>' + (y.x.date ? esc(shortDate(y.x.date)) : '—') + '</td><td>' + (done ? '✓ ' + esc(shortDate(y.x.hon)) : '<span class="muted">لم يُكرَّم</span>') + '</td><td><div class="row"><button class="btn xs' + (done ? '' : ' primary') + '" data-act="ms-hon" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">' + (done ? 'تعديل' : 'تسجيل التكريم') + '</button><button class="btn xs" data-act="ms-view" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">الشهادة</button></div></td></tr>'; };
+  var tr = function(y, done){ return '<tr><td><button class="linkbtn" data-act="open-student" data-id="' + esc(y.s.id) + '">' + esc(y.s.name) + '</button></td><td><span class="chip gold">' + msOf(y.x.m)[1] + '</span></td><td>' + (y.x.date ? esc(shortDate(y.x.date)) : '—') + '</td><td>' + (done ? IC('check') + ' ' + esc(shortDate(y.x.hon)) : '<span class="muted">لم يُكرَّم</span>') + '</td><td><div class="row"><button class="btn xs' + (done ? '' : ' primary') + '" data-act="ms-hon" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">' + (done ? 'تعديل' : 'تسجيل التكريم') + '</button><button class="btn xs" data-act="ms-view" data-id="' + esc(y.s.id) + '" data-m="' + y.x.m + '">الشهادة</button></div></td></tr>'; };
   h += '<div class="card section"><h2 class="stitle">محطات الطريق والتكريم</h2><p class="muted small">كل 5 أجزاء محطة: السُّدس، الثلث، النصف، الثلثان، خمسة أسداس، ثم الختم. رتّبوا لكل محطة تكريمًا يحضره الأهل.</p>' +
     (hp.length + hd.length ? '<div class="scroll-x"><table class="tbl"><thead><tr><th>الطالب</th><th>المحطة</th><th>تاريخ البلوغ</th><th>التكريم</th><th></th></tr></thead><tbody>' + hp.map(function(y){ return tr(y, false); }).join('') + hd.map(function(y){ return tr(y, true); }).join('') + '</tbody></table></div>' : '<p class="muted small">لم يبلغ أي طالب محطة بعد.</p>') + '</div>';
 
@@ -3078,7 +3161,7 @@ XCH.planCalc = planCalc;
 var netQueued = 0;
 function queued(p){
   netQueued++; netBar();
-  p.then(function(){ netQueued--; netBar(); if (!netQueued && navigator.onLine) toast('تم رفع كل ما سُجّل دون اتصال ✓'); },
+  p.then(function(){ netQueued--; netBar(); if (!netQueued && navigator.onLine) toast('تم رفع كل ما سُجّل دون اتصال'); },
     function(e){ netQueued--; netBar(); console.error(e); toast('تعذّر رفع عملية سُجّلت دون اتصال؛ راجع «سجل التسميع» وأعد إدخالها'); });
 }
 function commitOrQueue(p){
@@ -3132,7 +3215,7 @@ function doInstall(){
     '<div class="mfoot"><button class="btn primary" data-act="close-modal">فهمت</button></div>');
 }
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; installPill(); });
-window.addEventListener('appinstalled', function(){ installEvt = null; installPill(); toast('ثُبّت التطبيق على جهازك ✓'); });
+window.addEventListener('appinstalled', function(){ installEvt = null; installPill(); toast('ثُبّت التطبيق على جهازك'); });
 window.addEventListener('online', netBar);
 window.addEventListener('offline', netBar);
 
@@ -3716,7 +3799,7 @@ function omrLoadSheet(code){
 }
 function omrReviewHtml(){
   var S2 = OMRS, c = CFG(), n = S2.res.filter(function(r){ return r.parts.some(function(P){ return P.on; }); }).length;
-  var h = '<div class="between" style="margin-bottom:8px"><span class="chip gold">الاستمارة رقم ' + S2.sh.code + (S2.sh.used ? ' — سبق اعتمادها ' + esc(shortDate(S2.sh.used)) : '') + '</span><input class="in" type="date" style="max-width:170px;min-height:38px" value="' + esc(S2.date) + '" max="' + today() + '" data-xchange="omrDate"></div>';
+  var h = '<div class="between" style="margin-bottom:8px"><span class="chip gold">الاستمارة رقم ' + S2.sh.code + (S2.sh.used ? ' — سبق اعتمادها ' + esc(shortDate(S2.sh.used)) : '') + '</span><input class="in" aria-label="تاريخ التسميع" type="date" style="max-width:170px;min-height:38px" value="' + esc(S2.date) + '" max="' + today() + '" data-xchange="omrDate"></div>';
   if (S2.sh.used) h += '<p class="banner light" style="margin:0 0 8px"><span>اعتُمدت هذه الاستمارة من قبل. اعتمادها مرة أخرى يكرّر التسميع.</span></p>';
   h += '<div class="omrprev"><button type="button" class="btn xs" data-act="omr-prev">' + (S2.showPrev ? 'إخفاء الورقة' : 'عرض الورقة كما قُرئت') + '</button>' + (S2.showPrev ? '<img src="' + (S2.prev || (S2.prev = omrPreview(S2.loc, S2.res, S2.sh))) + '" alt="الاستمارة بعد تصحيح المنظور، والدوائر الخضراء ما قُرئ">' : '') + '</div>';
   S2.res.forEach(function(r, i){
@@ -4025,7 +4108,7 @@ function openHomeConfirm(id){
   var s = D.students[id];
   openModal('تأكيد المراجعة المنزلية', '<p>تأكيد أن <b>' + esc(s.name) + '</b> راجع معكم المطلوب التالي في البيت:</p>' + tasksHtml(s) +
     fld('ملاحظة للمعلم (اختياري)', '<input class="in" id="homeNote" maxlength="150" placeholder="مثال: يحتاج تركيزًا في الصفحة الثانية">') +
-    '<div class="mfoot"><button class="btn primary" data-act="home-save" data-id="' + esc(id) + '">✓ تأكيد</button><button class="btn" data-act="close-modal">إلغاء</button></div>');
+    '<div class="mfoot"><button class="btn primary" data-act="home-save" data-id="' + esc(id) + '">' + IC('check') + 'تأكيد</button><button class="btn" data-act="close-modal">إلغاء</button></div>');
 }
 function saveHome(id){
   var s = D.students[id], p = sPos(s), t = nextTask(s), what = [];
@@ -4133,6 +4216,41 @@ function boot(){
 }
 boot();
 registerPWA();
+
+/* ---------- سحب اللوح للأسفل لإغلاقه (الجوال) ---------- */
+(function(){
+  var mq = window.matchMedia('(max-width:719px)'), st = null;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('pointerdown', function(e){
+    if (!mq.matches || e.button > 0) return;
+    var head = e.target.closest && e.target.closest('#modal .mhead');
+    if (!head || e.target.closest('button,a,input,select,textarea')) return;
+    var box = head.closest('.mbox'); if (!box) return;
+    st = { box: box, y0: e.clientY, t0: e.timeStamp, dy: 0, id: e.pointerId, last: e.clientY, lt: e.timeStamp, v: 0 };
+    try { head.setPointerCapture(e.pointerId); } catch (x) {}
+    box.classList.remove('snap'); box.classList.add('drag');
+  });
+  document.addEventListener('pointermove', function(e){
+    if (!st || e.pointerId !== st.id) return;
+    var dy = e.clientY - st.y0;
+    dy = dy < 0 ? dy / 4 : dy; // مقاومة عند السحب للأعلى
+    st.dy = dy;
+    var dt = e.timeStamp - st.lt; if (dt > 0) st.v = (e.clientY - st.last) / dt;
+    st.last = e.clientY; st.lt = e.timeStamp;
+    st.box.style.transform = 'translateY(' + Math.max(dy, -12) + 'px)';
+  });
+  function end(e){
+    if (!st || (e && e.pointerId !== st.id)) return;
+    var s2 = st; st = null; s2.box.classList.remove('drag');
+    var h = s2.box.offsetHeight || 1;
+    if (s2.dy > Math.min(140, h * 0.28) || (s2.dy > 24 && s2.v > 0.55)) { closeModal(); return; }
+    if (reduce.matches) { s2.box.style.transform = ''; return; }
+    s2.box.classList.add('snap'); s2.box.style.transform = 'translateY(0)';
+    setTimeout(function(){ s2.box.classList.remove('snap'); s2.box.style.transform = ''; }, 340);
+  }
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+})();
 </script>
 </body>
 </html>
